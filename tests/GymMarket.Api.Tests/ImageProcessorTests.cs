@@ -66,6 +66,18 @@ public class ImageProcessorTests
         Should.Throw<InvalidImageException>(() => images.ShrinkPhoto(TestImages.Png(20000, 1)));
 
     [Fact]
+    public void ShrinkPhoto_rejects_a_format_it_does_not_detect()
+    {
+        var svg = "<svg xmlns='http://www.w3.org/2000/svg' width='10' height='10'><rect width='10' height='10'/></svg>"u8.ToArray();
+
+        Should.Throw<InvalidImageException>(() => images.ShrinkPhoto(svg));
+    }
+
+    [Fact]
+    public void ShrinkPhoto_rejects_more_than_50_megapixels() =>
+        Should.Throw<InvalidImageException>(() => images.ShrinkPhoto(TestImages.Png(10000, 5100)));
+
+    [Fact]
     public void Thumbnail_of_a_gif_is_a_400px_jpeg_of_the_first_frame()
     {
         var result = images.MakeThumbnail(TestImages.Gif(800, 800, frames: 2));
