@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react'
 import { Link, useSearchParams } from 'react-router'
 import { getEquipment, getMuscles, mediaUrl, searchExercises } from '../api.ts'
+import { useAdmin } from '../auth.tsx'
 import type { ExerciseListItem, LookupItem, PagedResult } from '../types.ts'
 
 type State =
@@ -10,6 +11,7 @@ type State =
 
 export default function SearchPage() {
   const [params, setParams] = useSearchParams()
+  const { userName } = useAdmin()
   const q = params.get('q') ?? ''
   const muscleId = Number(params.get('muscle')) || undefined
   const equipmentId = Number(params.get('equipment')) || undefined
@@ -93,6 +95,7 @@ export default function SearchPage() {
             {equipment.map(e => <option key={e.id} value={e.id}>{e.name}</option>)}
           </select>
         </label>
+        {userName && <Link to="/admin/ejercicios/nuevo" className="button">Nuevo ejercicio</Link>}
       </div>
 
       {state.status === 'loading' && <p className="notice">Cargando…</p>}

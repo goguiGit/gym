@@ -219,3 +219,115 @@ figcaption {
   border-top: 1px solid #e1e4e8;
   padding-top: 0.8rem;
 }
+
+.button {
+  display: inline-block;
+  padding: 0.45rem 0.9rem;
+  border-radius: 6px;
+  background: #0b5cad;
+  color: #fff;
+  text-decoration: none;
+}
+
+.panel {
+  display: flex;
+  flex-direction: column;
+  gap: 0.6rem;
+  max-width: 24rem;
+  margin: 0 auto;
+  padding: 1.5rem;
+  border: 1px solid #e1e4e8;
+  border-radius: 8px;
+  background: #fff;
+}
+
+.panel.wide {
+  max-width: 44rem;
+}
+
+.panel h1 {
+  margin: 0 0 0.5rem;
+}
+
+.field {
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  font-size: 0.9rem;
+  color: #59616b;
+}
+
+.field legend {
+  margin-bottom: 0.3rem;
+}
+
+.field input:not([type='checkbox']),
+.field select,
+.field textarea {
+  color: #1f2328;
+}
+
+.checks {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(11rem, 1fr));
+  gap: 0.2rem 1rem;
+  color: #1f2328;
+}
+
+.checks label {
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+}
+
+.media-edit {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.8rem;
+}
+
+.media-edit figure {
+  display: flex;
+  flex-direction: column;
+  gap: 0.3rem;
+  width: 8rem;
+  margin: 0;
+}
+
+.media-edit img,
+.file-name {
+  width: 8rem;
+  height: 6rem;
+  object-fit: cover;
+  border-radius: 6px;
+}
+
+.file-name {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0.3rem;
+  font-size: 0.75rem;
+  overflow-wrap: anywhere;
+  text-align: center;
+}
+
+.media-edit .removed img {
+  opacity: 0.3;
+}
+
+.error {
+  margin: 0;
+  color: #b42318;
+  font-size: 0.85rem;
+}
+
+.actions {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  margin: 0.5rem 0 1rem;
+}

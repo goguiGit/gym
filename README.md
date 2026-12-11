@@ -46,6 +46,8 @@ npm run dev
 
 Open http://localhost:5173. Vite sends `/api` calls to the API on port 5080.
 
+The admin signs in at http://localhost:5173/admin/login to create, edit and delete exercises.
+
 ## Tests
 
 ```

@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react'
-import { Link, useParams } from 'react-router'
-import { getExercise, mediaUrl } from '../api.ts'
+import { Link, useNavigate, useParams } from 'react-router'
+import { deleteExercise, getExercise, mediaUrl } from '../api.ts'
+import { useAdmin } from '../auth.tsx'
 import { levelLabels, type ExerciseDetail, type MediaInfo } from '../types.ts'
 
 type State =
@@ -26,6 +27,19 @@ export default function ExercisePage() {
   const id = Number(useParams().id)
   const [loaded, setLoaded] = useState<{ id: number; state: State }>()
   const state: State = loaded?.id === id ? loaded.state : { status: 'loading' }
+  const { userName } = useAdmin()
+  const navigate = useNavigate()
+  const [deleteFailed, setDeleteFailed] = useState(false)
+
+  const remove = async () => {
+    if (!window.confirm('¿Eliminar este ejercicio?')) return
+    try {
+      await deleteExercise(id)
+      navigate('/')
+    } catch {
+      setDeleteFailed(true)
+    }
+  }
 
   useEffect(() => {
     let current = true
@@ -51,6 +65,14 @@ export default function ExercisePage() {
         {exercise.name}
         {exercise.language === 'en' && <span className="badge" title="Sin traducir">EN</span>}
       </h1>
+
+      {userName && (
+        <div className="actions">
+          <Link to={`/admin/ejercicios/${exercise.id}/editar`}>Editar</Link>
+          <button onClick={remove}>Eliminar</button>
+        </div>
+      )}
+      {deleteFailed && <p className="error">No se pudo eliminar.</p>}
 
       {exercise.gif && <img className="gif" src={mediaUrl(exercise.gif.id)} alt={`Animación de ${exercise.name}`} />}
 
