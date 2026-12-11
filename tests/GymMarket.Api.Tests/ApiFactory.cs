@@ -26,6 +26,8 @@ public sealed class ApiFactory : WebApplicationFactory<Program>, IAsyncLifetime
 
     Task IAsyncLifetime.DisposeAsync() => DisposeAsync().AsTask();
 
+    public Task ResetAsync() => WithDbAsync(db => db.Exercises.ExecuteDeleteAsync());
+
     public async Task<T> WithDbAsync<T>(Func<GymMarketDbContext, Task<T>> action)
     {
         using var scope = Services.CreateScope();
