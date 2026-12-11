@@ -1,7 +1,8 @@
 import { useEffect, useState } from 'react'
-import { Link, useSearchParams } from 'react-router'
+import { Link, useLocation, useSearchParams } from 'react-router'
 import { getEquipment, getMuscles, mediaUrl, searchExercises } from '../api.ts'
 import { useAdmin } from '../auth.tsx'
+import { rememberSearch } from '../searchMemory.ts'
 import type { ExerciseListItem, LookupItem, PagedResult } from '../types.ts'
 
 type State =
@@ -11,7 +12,10 @@ type State =
 
 export default function SearchPage() {
   const [params, setParams] = useSearchParams()
+  const { search } = useLocation()
   const { userName } = useAdmin()
+
+  useEffect(() => rememberSearch(search), [search])
   const q = params.get('q') ?? ''
   const muscleId = Number(params.get('muscle')) || undefined
   const equipmentId = Number(params.get('equipment')) || undefined

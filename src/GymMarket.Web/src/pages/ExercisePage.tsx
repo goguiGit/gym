@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react'
 import { Link, useNavigate, useParams } from 'react-router'
 import { deleteExercise, getExercise, mediaUrl } from '../api.ts'
 import { useAdmin } from '../auth.tsx'
+import { lastSearch } from '../searchMemory.ts'
 import { levelLabels, type ExerciseDetail, type MediaInfo } from '../types.ts'
 
 type State =
@@ -35,7 +36,7 @@ export default function ExercisePage() {
     if (!window.confirm('¿Eliminar este ejercicio?')) return
     try {
       await deleteExercise(id)
-      navigate('/')
+      navigate(`/${lastSearch}`)
     } catch {
       setDeleteFailed(true)
     }
@@ -60,7 +61,7 @@ export default function ExercisePage() {
 
   return (
     <article className="exercise">
-      <Link to="/" className="back">← Volver</Link>
+      <Link to={`/${lastSearch}`} className="back">← Volver</Link>
       <h1>
         {exercise.name}
         {exercise.language === 'en' && <span className="badge" title="Sin traducir">EN</span>}

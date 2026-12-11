@@ -1,6 +1,7 @@
 import { useEffect, useState, type ChangeEvent, type FormEvent } from 'react'
 import { Link, useNavigate, useParams } from 'react-router'
 import { getEquipment, getExercise, getMuscles, mediaUrl, saveExercise } from '../api.ts'
+import { lastSearch } from '../searchMemory.ts'
 import { levelLabels, type ExerciseDetail, type LookupItem, type MediaInfo } from '../types.ts'
 
 // Same limits as the API (ExerciseFormReader), checked here before uploading.
@@ -306,7 +307,7 @@ function ExerciseForm({ id }: { id?: number }) {
       <FieldError messages={errors.form} />
       <div className="actions">
         <button type="submit" disabled={busy}>{busy ? 'Guardando…' : 'Guardar'}</button>
-        <Link to={id ? `/ejercicios/${id}` : '/'}>Cancelar</Link>
+        <Link to={id ? `/ejercicios/${id}` : `/${lastSearch}`}>Cancelar</Link>
       </div>
     </form>
   )
