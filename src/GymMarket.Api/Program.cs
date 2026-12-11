@@ -4,6 +4,7 @@ using GymMarket.Api.Features.Auth;
 using GymMarket.Api.Features.Exercises;
 using GymMarket.Api.Features.Lookups;
 using GymMarket.Api.Features.Media;
+using GymMarket.Api.Media;
 using Microsoft.AspNetCore.Authentication.Cookies;
 using Microsoft.EntityFrameworkCore;
 
@@ -19,6 +20,9 @@ builder.Services.AddDbContext<GymMarketDbContext>(options =>
     options.UseSqlServer(builder.Configuration.GetConnectionString("GymMarket")));
 builder.Services.ConfigureHttpJsonOptions(options =>
     options.SerializerOptions.Converters.Add(new JsonStringEnumConverter()));
+
+builder.Services.AddSingleton<ImageProcessor>();
+builder.Services.AddSingleton<ThumbnailUpdater>();
 
 builder.Services.Configure<AdminOptions>(builder.Configuration.GetSection("Admin"));
 builder.Services.AddAuthentication(CookieAuthenticationDefaults.AuthenticationScheme)
@@ -59,6 +63,7 @@ app.UseAuthorization();
 app.MapAuthEndpoints();
 app.MapLookupEndpoints();
 app.MapExerciseQueryEndpoints();
+app.MapExerciseWriteEndpoints();
 app.MapMediaEndpoints();
 
 app.Run();
