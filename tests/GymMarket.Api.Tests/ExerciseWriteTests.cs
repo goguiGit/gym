@@ -75,6 +75,41 @@ public class ExerciseWriteTests(ApiFactory factory) : IAsyncLifetime
     }
 
     [Fact]
+    public async Task Create_rejects_truncated_gif_with_400()
+    {
+        var client = await factory.CreateAdminClientAsync();
+        var gif = TestImages.Gif(300, 300, frames: 2);
+
+        var errors = await ErrorsAsync(await client.PostAsync("/api/exercises",
+            TestForms.Exercise().WithGif(gif[..(gif.Length * 4 / 10)])));
+
+        errors["gif"].ShouldBe(["El GIF no se puede leer."]);
+    }
+
+    // TestServer ignores Kestrel's body limit, so this one runs on real Kestrel.
+    [Fact]
+    public async Task Kestrel_reads_the_largest_upload_the_limits_allow()
+    {
+        await using var kestrel = new ApiFactory();
+        kestrel.UseKestrel(0);
+        var client = await kestrel.CreateAdminClientAsync();
+        static byte[] Junk(byte[] header, long size)
+        {
+            var data = new byte[size];
+            header.CopyTo(data, 0);
+            return data;
+        }
+        var form = TestForms.Exercise();
+        for (var i = 0; i < ExerciseFormReader.MaxPhotos; i++)
+            form.WithPhoto(Junk([0xFF, 0xD8, 0xFF], ExerciseFormReader.MaxPhotoBytes), $"foto{i}.jpg");
+        form.WithGif(Junk("GIF89a"u8.ToArray(), ExerciseFormReader.MaxGifBytes));
+
+        var errors = await ErrorsAsync(await client.PostAsync("/api/exercises", form));
+
+        errors["gif"].ShouldBe(["El GIF no se puede leer."]);
+    }
+
+    [Fact]
     public async Task Create_rejects_corrupt_photo_with_400()
     {
         var client = await factory.CreateAdminClientAsync();

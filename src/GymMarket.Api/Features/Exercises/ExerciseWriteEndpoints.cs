@@ -8,8 +8,9 @@ namespace GymMarket.Api.Features.Exercises;
 
 public static class ExerciseWriteEndpoints
 {
-    // 5 photos × 20 MB + a 10 MB GIF + the text fields.
-    public const long MaxRequestBytes = 115_000_000;
+    // Every photo and the GIF at their limits, plus 1 MiB for the text fields and multipart framing.
+    public const long MaxRequestBytes =
+        ExerciseFormReader.MaxPhotos * ExerciseFormReader.MaxPhotoBytes + ExerciseFormReader.MaxGifBytes + 1024 * 1024;
 
     public static void MapExerciseWriteEndpoints(this IEndpointRouteBuilder app)
     {

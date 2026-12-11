@@ -35,7 +35,20 @@ public sealed class ImageProcessor
 
     public byte[] MakeThumbnail(byte[] data) => ToJpeg(data, ThumbnailSide);
 
-    public void EnsureReadable(byte[] data) => ReadInfo(data, ReadSettings(data));
+    // Decodes the first frame (the one thumbnails use): the header alone does not catch a truncated file.
+    public void EnsureReadable(byte[] data)
+    {
+        var settings = ReadSettings(data);
+        ReadInfo(data, settings);
+        try
+        {
+            using var image = new MagickImage(data, settings);
+        }
+        catch (MagickException ex)
+        {
+            throw new InvalidImageException("The image cannot be read.", ex);
+        }
+    }
 
     // Pins the decoder to the format found by magic bytes, so ImageMagick never sniffs
     // its way into coders such as SVG, MVG or MSL; only the first frame is decoded.
