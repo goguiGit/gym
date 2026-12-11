@@ -1,0 +1,9 @@
+{
+  "count": 2,
+  "next": null,
+  "previous": null,
+  "results": [
+    { "id": 1, "short_name": "CC-BY-SA 3", "url": "https://creativecommons.org/licenses/by-sa/3.0/deed.en" },
+    { "id": 2, "short_name": "CC-BY-SA 4", "url": "https://creativecommons.org/licenses/by-sa/4.0/deed.en" }
+  ]
+}

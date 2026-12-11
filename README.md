@@ -26,6 +26,14 @@ dotnet run --project src/GymMarket.Api
 
 The API listens on http://localhost:5080 and creates or updates the `GymMarket` database on startup.
 
+## Import exercises from wger
+
+```
+dotnet run --project src/GymMarket.Api -- import-wger
+```
+
+Imports the open exercise catalog of [wger](https://wger.de) (about 980 exercises, about 650 with Spanish text, about 400 images in total), keeping each exercise's author and license. Running it again only adds exercises not imported yet; edits made by the admin are kept.
+
 ## Tests
 
 ```

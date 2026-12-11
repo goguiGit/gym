@@ -1,0 +1,29 @@
+{
+  "count": 4,
+  "next": null,
+  "previous": "https://wger.de/api/v2/exerciseinfo/?limit=100",
+  "results": [
+    {
+      "id": 1003,
+      "muscles": [{ "id": 4 }],
+      "muscles_secondary": [],
+      "equipment": [{ "id": 1 }],
+      "images": [],
+      "translations": [
+        { "name": "Bankdrücken", "description": "", "language": 1, "license": 2, "license_author": "de-author" }
+      ]
+    },
+    {
+      "id": 1004,
+      "muscles": [{ "id": 99 }],
+      "muscles_secondary": [],
+      "equipment": [],
+      "images": [
+        { "image": "https://wger.de/media/exercise-images/1004/missing.png", "is_main": true, "license": 2, "license_author": "x" }
+      ],
+      "translations": [
+        { "name": "Mystery move", "description": null, "language": 2, "license": 2, "license_author": null }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,33 @@
+{
+  "count": 4,
+  "next": "https://wger.de/api/v2/exerciseinfo/?limit=100&offset=100",
+  "previous": null,
+  "results": [
+    {
+      "id": 1001,
+      "muscles": [{ "id": 10 }, { "id": 8 }],
+      "muscles_secondary": [{ "id": 6 }],
+      "equipment": [{ "id": 3 }, { "id": 8 }],
+      "images": [
+        { "image": "https://wger.de/media/exercise-images/1001/side.png", "is_main": false, "license": 1, "license_author": "someone" },
+        { "image": "https://wger.de/media/exercise-images/1001/main.png", "is_main": true, "license": 1, "license_author": "" }
+      ],
+      "translations": [
+        { "name": "Squat", "description": "<p>Stand.</p>", "language": 2, "license": 2, "license_author": "en-author" },
+        { "name": "Sentadilla", "description": "<p>Ponte de pie.</p><ol>\n<li>Baja.</li>\n<li>Sube.</li>\n</ol>", "language": 4, "license": 2, "license_author": "es-author" }
+      ]
+    },
+    {
+      "id": 1002,
+      "muscles": [{ "id": 1 }],
+      "muscles_secondary": [],
+      "equipment": [{ "id": 1 }],
+      "images": [
+        { "image": "https://evil.example/media/1002.png", "is_main": true, "license": 2, "license_author": "x" }
+      ],
+      "translations": [
+        { "name": "Barbell curl", "description": "<p>Curl.</p>", "language": 2, "license": 2, "license_author": "en-author" }
+      ]
+    }
+  ]
+}
