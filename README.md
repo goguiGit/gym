@@ -34,6 +34,8 @@ dotnet run --project src/GymMarket.Api -- import-wger
 
 Imports the open exercise catalog of [wger](https://wger.de) (about 980 exercises, about 650 with Spanish text, about 400 images in total), keeping each exercise's author and license. Running it again only adds exercises not imported yet; edits made by the admin are kept.
 
+The first run takes about 3 minutes. Afterwards the database takes about 144 MB on disk (about 42 MB of data, of which 25 MB are the 397 photos), far below the 10 GB limit of LocalDB.
+
 ## Run the website
 
 With the API running:
