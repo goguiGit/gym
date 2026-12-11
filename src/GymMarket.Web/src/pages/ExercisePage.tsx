@@ -1,0 +1,83 @@
+import { useEffect, useState } from 'react'
+import { Link, useParams } from 'react-router'
+import { getExercise, mediaUrl } from '../api.ts'
+import { levelLabels, type ExerciseDetail, type MediaInfo } from '../types.ts'
+
+type State =
+  | { status: 'loading' }
+  | { status: 'error' }
+  | { status: 'missing' }
+  | { status: 'ready'; exercise: ExerciseDetail }
+
+function credit(media: { licenseAuthor: string | null; license: string | null }) {
+  return [media.licenseAuthor, media.license].filter(Boolean).join(' · ')
+}
+
+function Photo({ photo }: { photo: MediaInfo }) {
+  return (
+    <figure>
+      <img src={mediaUrl(photo.id)} alt="" />
+      {photo.license && <figcaption>Foto: {credit(photo)}</figcaption>}
+    </figure>
+  )
+}
+
+export default function ExercisePage() {
+  const id = Number(useParams().id)
+  const [loaded, setLoaded] = useState<{ id: number; state: State }>()
+  const state: State = loaded?.id === id ? loaded.state : { status: 'loading' }
+
+  useEffect(() => {
+    let current = true
+    getExercise(id)
+      .then(exercise => current && setLoaded({ id, state: exercise ? { status: 'ready', exercise } : { status: 'missing' } }))
+      .catch(() => current && setLoaded({ id, state: { status: 'error' } }))
+    return () => {
+      current = false
+    }
+  }, [id])
+
+  if (state.status === 'loading') return <p className="notice">Cargando…</p>
+  if (state.status === 'error') return <p className="notice">No se pudo cargar.</p>
+  if (state.status === 'missing') return <p className="notice">Este ejercicio no existe</p>
+
+  const { exercise } = state
+  const { provenance } = exercise
+
+  return (
+    <article className="exercise">
+      <Link to="/" className="back">← Volver</Link>
+      <h1>
+        {exercise.name}
+        {exercise.language === 'en' && <span className="badge" title="Sin traducir">EN</span>}
+      </h1>
+
+      {exercise.gif && <img className="gif" src={mediaUrl(exercise.gif.id)} alt={`Animación de ${exercise.name}`} />}
+
+      {exercise.photos.length > 0 && (
+        <div className="gallery">
+          {exercise.photos.map(photo => <Photo key={photo.id} photo={photo} />)}
+        </div>
+      )}
+
+      <dl className="facts">
+        {exercise.mainMuscle && (<><dt>Músculo principal</dt><dd>{exercise.mainMuscle.name}</dd></>)}
+        {exercise.secondaryMuscles.length > 0 && (
+          <><dt>Músculos secundarios</dt><dd>{exercise.secondaryMuscles.map(m => m.name).join(', ')}</dd></>
+        )}
+        <dt>Equipamiento</dt><dd>{exercise.equipment.name}</dd>
+        {exercise.level && (<><dt>Nivel</dt><dd>{levelLabels[exercise.level]}</dd></>)}
+      </dl>
+
+      {exercise.description && <p className="steps">{exercise.description}</p>}
+
+      {provenance.source === 'Wger' && (
+        <p className="attribution">
+          Fuente: <a href={provenance.sourceUrl ?? 'https://wger.de'} target="_blank" rel="noreferrer">wger.de</a>
+          {provenance.licenseAuthor && <> · Autor: {provenance.licenseAuthor}</>}
+          {provenance.license && <> · Licencia: {provenance.license}</>}
+        </p>
+      )}
+    </article>
+  )
+}

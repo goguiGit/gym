@@ -1,0 +1,135 @@
+import { useEffect, useState } from 'react'
+import { Link, useSearchParams } from 'react-router'
+import { getEquipment, getMuscles, mediaUrl, searchExercises } from '../api.ts'
+import type { ExerciseListItem, LookupItem, PagedResult } from '../types.ts'
+
+type State =
+  | { status: 'loading' }
+  | { status: 'error' }
+  | { status: 'ready'; result: PagedResult<ExerciseListItem> }
+
+export default function SearchPage() {
+  const [params, setParams] = useSearchParams()
+  const q = params.get('q') ?? ''
+  const muscleId = Number(params.get('muscle')) || undefined
+  const equipmentId = Number(params.get('equipment')) || undefined
+  const page = Number(params.get('page')) || 1
+
+  const [text, setText] = useState(q)
+  const [shownQ, setShownQ] = useState(q)
+  const [muscles, setMuscles] = useState<LookupItem[]>([])
+  const [equipment, setEquipment] = useState<LookupItem[]>([])
+  const [attempt, setAttempt] = useState(0)
+  const [loaded, setLoaded] = useState<{ key: string; state: State }>()
+
+  // Back/forward changes q in the URL: show it in the search box.
+  if (q !== shownQ) {
+    setShownQ(q)
+    if (text.trim() !== q) setText(q)
+  }
+
+  const key = JSON.stringify([q, muscleId, equipmentId, page, attempt])
+  const state: State = loaded?.key === key ? loaded.state : { status: 'loading' }
+
+  // Changing the search or a filter always goes back to page 1.
+  const update = (changes: Record<string, string | undefined>) => {
+    setParams(current => {
+      const next = new URLSearchParams(current)
+      for (const [key, value] of Object.entries(changes)) {
+        if (value) next.set(key, value)
+        else next.delete(key)
+      }
+      if (!('page' in changes)) next.delete('page')
+      return next
+    })
+  }
+
+  useEffect(() => {
+    if (text.trim() === q) return
+    const timer = setTimeout(() => update({ q: text.trim() || undefined }), 300)
+    return () => clearTimeout(timer)
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [text])
+
+  useEffect(() => {
+    getMuscles().then(setMuscles).catch(() => setMuscles([]))
+    getEquipment().then(setEquipment).catch(() => setEquipment([]))
+  }, [])
+
+  useEffect(() => {
+    let current = true
+    searchExercises({ q, muscleId, equipmentId, page })
+      .then(result => current && setLoaded({ key, state: { status: 'ready', result } }))
+      .catch(() => current && setLoaded({ key, state: { status: 'error' } }))
+    return () => {
+      current = false
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [key])
+
+  const lastPage = state.status === 'ready' ? Math.max(1, Math.ceil(state.result.total / state.result.pageSize)) : 1
+
+  return (
+    <section>
+      <div className="filters">
+        <input
+          type="search"
+          placeholder="Buscar ejercicio…"
+          aria-label="Buscar ejercicio"
+          value={text}
+          onChange={e => setText(e.target.value)}
+        />
+        <label>
+          Músculo
+          <select value={muscleId ?? ''} onChange={e => update({ muscle: e.target.value || undefined })}>
+            <option value="">Todos</option>
+            {muscles.map(m => <option key={m.id} value={m.id}>{m.name}</option>)}
+          </select>
+        </label>
+        <label>
+          Equipamiento
+          <select value={equipmentId ?? ''} onChange={e => update({ equipment: e.target.value || undefined })}>
+            <option value="">Todos</option>
+            {equipment.map(e => <option key={e.id} value={e.id}>{e.name}</option>)}
+          </select>
+        </label>
+      </div>
+
+      {state.status === 'loading' && <p className="notice">Cargando…</p>}
+
+      {state.status === 'error' && (
+        <p className="notice">
+          No se pudo cargar. <button onClick={() => setAttempt(a => a + 1)}>Reintentar</button>
+        </p>
+      )}
+
+      {state.status === 'ready' && state.result.items.length === 0 && <p className="notice">No hay ejercicios</p>}
+
+      {state.status === 'ready' && state.result.items.length > 0 && (
+        <>
+          <ul className="grid">
+            {state.result.items.map(item => (
+              <li key={item.id}>
+                <Link to={`/ejercicios/${item.id}`} className="card">
+                  {item.thumbnailId
+                    ? <img src={mediaUrl(item.thumbnailId)} alt="" loading="lazy" />
+                    : <div className="placeholder" aria-hidden="true" />}
+                  <div className="card-body">
+                    <strong>{item.name}</strong>
+                    {item.language === 'en' && <span className="badge" title="Sin traducir">EN</span>}
+                    <span className="meta">{[item.mainMuscle, item.equipment].filter(Boolean).join(' · ')}</span>
+                  </div>
+                </Link>
+              </li>
+            ))}
+          </ul>
+          <nav className="pager">
+            <button disabled={page <= 1} onClick={() => update({ page: String(page - 1) })}>Anterior</button>
+            <span>{page} / {lastPage}</span>
+            <button disabled={page >= lastPage} onClick={() => update({ page: String(page + 1) })}>Siguiente</button>
+          </nav>
+        </>
+      )}
+    </section>
+  )
+}

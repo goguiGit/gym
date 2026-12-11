@@ -34,6 +34,18 @@ dotnet run --project src/GymMarket.Api -- import-wger
 
 Imports the open exercise catalog of [wger](https://wger.de) (about 980 exercises, about 650 with Spanish text, about 400 images in total), keeping each exercise's author and license. Running it again only adds exercises not imported yet; edits made by the admin are kept.
 
+## Run the website
+
+With the API running:
+
+```
+cd src/GymMarket.Web
+npm install
+npm run dev
+```
+
+Open http://localhost:5173. Vite sends `/api` calls to the API on port 5080.
+
 ## Tests
 
 ```
