@@ -1,4 +1,4 @@
-namespace GymMarket.Api.Data;
+namespace GymMarket.Infrastructure;
 
 // Ids equal wger's muscle and equipment ids so imported exercises map one to one.
 public static class SeedData

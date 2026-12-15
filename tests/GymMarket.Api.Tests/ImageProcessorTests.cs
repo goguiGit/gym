@@ -1,4 +1,3 @@
-using GymMarket.Api.Data;
 using GymMarket.Api.Media;
 using ImageMagick;
 using Shouldly;

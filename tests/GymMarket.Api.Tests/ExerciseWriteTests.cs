@@ -1,6 +1,5 @@
 using System.Net;
 using System.Net.Http.Json;
-using GymMarket.Api.Data;
 using GymMarket.Api.Features.Exercises;
 using GymMarket.Api.Media;
 using Microsoft.EntityFrameworkCore;

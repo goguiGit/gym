@@ -1,6 +1,6 @@
 using System.Text.Json;
 using System.Text.Json.Serialization;
-using GymMarket.Api.Data;
+using GymMarket.Infrastructure;
 
 namespace GymMarket.Api.Tests;
 

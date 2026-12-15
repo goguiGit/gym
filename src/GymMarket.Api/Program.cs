@@ -1,13 +1,12 @@
 using System.Text.Json.Serialization;
-using GymMarket.Api.Data;
 using GymMarket.Api.Features.Auth;
 using GymMarket.Api.Features.Exercises;
 using GymMarket.Api.Features.Lookups;
 using GymMarket.Api.Features.Media;
 using GymMarket.Api.Import.Wger;
 using GymMarket.Api.Media;
+using GymMarket.Infrastructure.Extensions;
 using Microsoft.AspNetCore.Authentication.Cookies;
-using Microsoft.EntityFrameworkCore;
 
 if (args is ["hash-password", var password])
 {
@@ -17,8 +16,7 @@ if (args is ["hash-password", var password])
 
 var builder = WebApplication.CreateBuilder(args);
 
-builder.Services.AddDbContext<GymMarketDbContext>(options =>
-    options.UseSqlServer(builder.Configuration.GetConnectionString("GymMarket")));
+builder.Services.AddInfrastructureServices(builder.Configuration);
 builder.Services.ConfigureHttpJsonOptions(options =>
     options.SerializerOptions.Converters.Add(new JsonStringEnumConverter()));
 
@@ -60,11 +58,7 @@ builder.Services.AddAuthorizationBuilder()
 
 var app = builder.Build();
 
-if (app.Environment.IsDevelopment())
-{
-    using var scope = app.Services.CreateScope();
-    scope.ServiceProvider.GetRequiredService<GymMarketDbContext>().Database.Migrate();
-}
+if (app.Environment.IsDevelopment()) app.MigrateDatabase();
 
 if (args is ["import-wger"])
 {

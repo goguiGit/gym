@@ -1,5 +1,5 @@
 using System.Text.RegularExpressions;
-using GymMarket.Api.Data;
+using GymMarket.Infrastructure;
 using GymMarket.Api.Features.Lookups;
 using Microsoft.EntityFrameworkCore;
 

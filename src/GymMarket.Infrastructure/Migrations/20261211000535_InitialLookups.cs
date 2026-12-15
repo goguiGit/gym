@@ -4,7 +4,7 @@
 
 #pragma warning disable CA1814 // Prefer jagged arrays over multidimensional
 
-namespace GymMarket.Api.Data.Migrations
+namespace GymMarket.Infrastructure.Migrations
 {
     /// <inheritdoc />
     public partial class InitialLookups : Migration

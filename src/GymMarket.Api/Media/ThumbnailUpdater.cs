@@ -1,4 +1,3 @@
-using GymMarket.Api.Data;
 
 namespace GymMarket.Api.Media;
 

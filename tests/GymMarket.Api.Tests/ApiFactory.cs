@@ -1,4 +1,4 @@
-using GymMarket.Api.Data;
+using GymMarket.Infrastructure;
 using System.Net.Http.Json;
 using Microsoft.AspNetCore.Hosting;
 using Microsoft.AspNetCore.Identity;

@@ -1,5 +1,4 @@
 using System.Net;
-using GymMarket.Api.Data;
 using Shouldly;
 
 namespace GymMarket.Api.Tests;

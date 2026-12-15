@@ -1,6 +1,6 @@
 using Microsoft.EntityFrameworkCore;
 
-namespace GymMarket.Api.Data;
+namespace GymMarket.Infrastructure;
 
 public class GymMarketDbContext(DbContextOptions<GymMarketDbContext> options) : DbContext(options)
 {

@@ -1,4 +1,3 @@
-using GymMarket.Api.Data;
 using GymMarket.Api.Import.Wger;
 using GymMarket.Api.Media;
 using Microsoft.EntityFrameworkCore;

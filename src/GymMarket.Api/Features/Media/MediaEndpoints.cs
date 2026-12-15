@@ -1,4 +1,4 @@
-using GymMarket.Api.Data;
+using GymMarket.Infrastructure;
 using Microsoft.EntityFrameworkCore;
 
 namespace GymMarket.Api.Features.Media;

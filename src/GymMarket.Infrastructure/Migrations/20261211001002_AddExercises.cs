@@ -3,7 +3,7 @@ using Microsoft.EntityFrameworkCore.Migrations;
 
 #nullable disable
 
-namespace GymMarket.Api.Data.Migrations
+namespace GymMarket.Infrastructure.Migrations
 {
     /// <inheritdoc />
     public partial class AddExercises : Migration

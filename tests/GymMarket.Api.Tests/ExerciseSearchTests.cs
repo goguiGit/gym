@@ -1,5 +1,4 @@
 using System.Net.Http.Json;
-using GymMarket.Api.Data;
 using GymMarket.Api.Features.Exercises;
 using Shouldly;
 
