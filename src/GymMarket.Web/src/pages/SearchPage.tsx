@@ -1,8 +1,8 @@
-import { useEffect, useState } from 'react'
-import { Link, useLocation, useSearchParams } from 'react-router'
+import { useEffect, useLayoutEffect, useState } from 'react'
+import { Link, useLocation, useNavigationType, useSearchParams } from 'react-router'
 import { getEquipment, getMuscles, mediaUrl, searchExercises } from '../api.ts'
 import { useAdmin } from '../auth.tsx'
-import { rememberSearch } from '../searchMemory.ts'
+import { lastResults, lastScrollY, rememberResults, rememberScroll, rememberSearch } from '../searchMemory.ts'
 import type { ExerciseListItem, LookupItem, PagedResult } from '../types.ts'
 
 type State =
@@ -21,6 +21,7 @@ function Thumbnail({ mediaId }: { mediaId: number | null }) {
 export default function SearchPage() {
   const [params, setParams] = useSearchParams()
   const { search } = useLocation()
+  const navigationType = useNavigationType()
   const { userName } = useAdmin()
 
   useEffect(() => rememberSearch(search), [search])
@@ -34,7 +35,9 @@ export default function SearchPage() {
   const [muscles, setMuscles] = useState<LookupItem[]>([])
   const [equipment, setEquipment] = useState<LookupItem[]>([])
   const [attempt, setAttempt] = useState(0)
-  const [loaded, setLoaded] = useState<{ key: string; state: State }>()
+  const key = JSON.stringify([q, muscleId, equipmentId, page, attempt])
+  const [loaded, setLoaded] = useState<{ key: string; state: State } | undefined>(() =>
+    lastResults?.key === key ? { key, state: { status: 'ready', result: lastResults.result } } : undefined)
 
   // Back/forward changes q in the URL: show it in the search box.
   if (q !== shownQ) {
@@ -42,7 +45,6 @@ export default function SearchPage() {
     if (text.trim() !== q) setText(q)
   }
 
-  const key = JSON.stringify([q, muscleId, equipmentId, page, attempt])
   // The last answer stays on screen until the next one arrives: an emptied list makes the page jump on every change.
   const state: State = loaded?.state ?? { status: 'loading' }
   const busy = loaded?.key !== key
@@ -81,13 +83,25 @@ export default function SearchPage() {
   useEffect(() => {
     let current = true
     searchExercises({ q, muscleId, equipmentId, page })
-      .then(result => current && setLoaded({ key, state: { status: 'ready', result } }))
+      .then(result => {
+        if (!current) return
+        setLoaded({ key, state: { status: 'ready', result } })
+        rememberResults(key, result)
+      })
       .catch(() => current && setLoaded({ key, state: { status: 'error' } }))
     return () => {
       current = false
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [key])
+
+  // The remembered results are on screen from the first render: Back returns to where the list was left,
+  // any other way in starts at the top. Without them the page is short and the browser handles the scroll.
+  useLayoutEffect(() => {
+    if (loaded) window.scrollTo(0, navigationType === 'POP' ? lastScrollY : 0)
+    return () => rememberScroll(window.scrollY)
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [])
 
   const lastPage = state.status === 'ready' ? Math.max(1, Math.ceil(state.result.total / state.result.pageSize)) : 1
 
@@ -133,7 +147,7 @@ export default function SearchPage() {
           <ul className="grid" aria-busy={busy}>
             {state.result.items.map(item => (
               <li key={item.id}>
-                <Link to={`/ejercicios/${item.id}`} className="card">
+                <Link to={`/ejercicios/${item.id}`} state={{ fromList: true }} className="card">
                   <Thumbnail mediaId={item.thumbnailId} />
                   <div className="card-body">
                     <strong>{item.name}</strong>

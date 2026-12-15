@@ -1,5 +1,5 @@
-import { useEffect, useState } from 'react'
-import { Link, useNavigate, useParams } from 'react-router'
+import { useEffect, useState, type MouseEvent } from 'react'
+import { Link, useLocation, useNavigate, useParams } from 'react-router'
 import { deleteExercise, getExercise, mediaUrl } from '../api.ts'
 import { useAdmin } from '../auth.tsx'
 import { lastSearch } from '../searchMemory.ts'
@@ -31,6 +31,14 @@ export default function ExercisePage() {
   const { userName } = useAdmin()
   const navigate = useNavigate()
   const [deleteFailed, setDeleteFailed] = useState(false)
+  const fromList = Boolean(useLocation().state?.fromList)
+
+  // Opened from the list, Volver goes back in history: the list is where it was left, and the search survives a reload here.
+  const back = (event: MouseEvent) => {
+    if (!fromList || event.ctrlKey || event.metaKey) return
+    event.preventDefault()
+    navigate(-1)
+  }
 
   const remove = async () => {
     if (!window.confirm('¿Eliminar este ejercicio?')) return
@@ -61,7 +69,7 @@ export default function ExercisePage() {
 
   return (
     <article className="exercise">
-      <Link to={`/${lastSearch}`} className="back">← Volver</Link>
+      <Link to={`/${lastSearch}`} className="back" onClick={back}>← Volver</Link>
       <h1>
         {exercise.name}
         {exercise.language === 'en' && <span className="badge" title="Sin traducir">EN</span>}
