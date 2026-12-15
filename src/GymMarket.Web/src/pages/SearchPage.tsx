@@ -62,6 +62,12 @@ export default function SearchPage() {
     }, { replace })
   }
 
+  const filtered = Boolean(q || muscleId || equipmentId)
+  const clearFilters = () => {
+    setText('')
+    update({ q: undefined, muscle: undefined, equipment: undefined })
+  }
+
   const goToPage = (next: number) => {
     update({ page: String(next) })
     window.scrollTo(0, 0)
@@ -144,7 +150,12 @@ export default function SearchPage() {
         </p>
       )}
 
-      {state.status === 'ready' && state.result.items.length === 0 && <p className="notice">No hay ejercicios</p>}
+      {state.status === 'ready' && state.result.items.length === 0 && (
+        <p className="notice">
+          {filtered ? 'Ningún ejercicio coincide con la búsqueda. ' : 'No hay ejercicios.'}
+          {filtered && <button onClick={clearFilters}>Quitar filtros</button>}
+        </p>
+      )}
 
       {state.status === 'ready' && state.result.items.length > 0 && (
         <>

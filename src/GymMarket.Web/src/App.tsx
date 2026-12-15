@@ -29,7 +29,7 @@ export default function App() {
           <Route path="/admin/login" element={<LoginPage />} />
           <Route path="/admin/ejercicios/nuevo" element={<ExerciseFormPage />} />
           <Route path="/admin/ejercicios/:id/editar" element={<ExerciseFormPage />} />
-          <Route path="*" element={<p className="notice">Esta página no existe.</p>} />
+          <Route path="*" element={<p className="notice">Esta página no existe. <Link to="/">Ver los ejercicios</Link></p>} />
         </Routes>
       </main>
     </AdminContext.Provider>
