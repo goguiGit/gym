@@ -49,13 +49,14 @@ public abstract class ExerciseCommandValidator<TCommand> : AbstractValidator<TCo
                 return;
             }
 
+            // shortcut: the handler shrinks every accepted photo a second time, hand the result over if uploads get slow.
             foreach (var photo in photos)
             {
                 if (photo.Content.LongLength > ExerciseLimits.MaxPhotoBytes)
                     context.AddFailure($"La foto {photo.FileName} supera 20 MB.");
                 else if (ImageSignature.Detect(photo.Content) is not { } kind || !PhotoKinds.Contains(kind))
                     context.AddFailure($"La foto {photo.FileName} no es JPEG, PNG, WebP ni HEIC.");
-                else if (!IsReadable(images, photo.Content))
+                else if (!Decodes(() => images.ShrinkPhoto(photo.Content)))
                     context.AddFailure($"La foto {photo.FileName} no se puede leer.");
             }
         });
@@ -66,15 +67,15 @@ public abstract class ExerciseCommandValidator<TCommand> : AbstractValidator<TCo
 
             if (gif.Content.LongLength > ExerciseLimits.MaxGifBytes) context.AddFailure("El GIF supera 10 MB.");
             else if (ImageSignature.Detect(gif.Content) != ImageKind.Gif) context.AddFailure("El archivo no es un GIF.");
-            else if (!IsReadable(images, gif.Content)) context.AddFailure("El GIF no se puede leer.");
+            else if (!Decodes(() => images.EnsureReadable(gif.Content))) context.AddFailure("El GIF no se puede leer.");
         });
     }
 
-    private static bool IsReadable(IImageProcessor images, byte[] data)
+    private static bool Decodes(Action decode)
     {
         try
         {
-            images.EnsureReadable(data);
+            decode();
             return true;
         }
         catch (InvalidImageException)

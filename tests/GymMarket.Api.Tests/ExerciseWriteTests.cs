@@ -1,11 +1,8 @@
 using System.Net;
 using System.Net.Http.Json;
-using GymMarket.Application.UseCases.Exercises.Commands;
 using GymMarket.Application.Models;
-using GymMarket.Application.Exceptions;
-using GymMarket.Application.Interfaces;
 using GymMarket.Application.Services;
-using GymMarket.Infrastructure.Services;
+using GymMarket.Application.UseCases.Exercises.Commands;
 using Microsoft.EntityFrameworkCore;
 using Shouldly;
 
@@ -190,6 +187,27 @@ public class ExerciseWriteTests(ApiFactory factory) : IAsyncLifetime
 
         updated.Name.ShouldBe("Swing ruso");
         updated.Provenance.ShouldBe(new ProvenanceInfo(ExerciseSource.Wger, null, "CC-BY-SA 4", "deusinvictus"));
+    }
+
+    [Fact]
+    public async Task Update_with_missing_fields_returns_spanish_errors()
+    {
+        var id = await factory.WithDbAsync(async db => (await TestData.AddExerciseAsync(db, "Sentadilla")).Id);
+        var client = await factory.CreateAdminClientAsync();
+
+        var errors = await ErrorsAsync(await client.PutAsync($"/api/exercises/{id}", TestForms.Exercise(name: "")));
+
+        errors["name"].ShouldBe(["El nombre es obligatorio."]);
+    }
+
+    [Fact]
+    public async Task Update_of_an_unknown_exercise_returns_404_without_validating_the_form()
+    {
+        var client = await factory.CreateAdminClientAsync();
+
+        var response = await client.PutAsync("/api/exercises/999999", TestForms.Exercise(name: ""));
+
+        response.StatusCode.ShouldBe(HttpStatusCode.NotFound);
     }
 
     [Fact]

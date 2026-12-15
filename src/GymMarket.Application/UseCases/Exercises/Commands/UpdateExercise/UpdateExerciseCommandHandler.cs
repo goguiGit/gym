@@ -35,6 +35,7 @@ public sealed class UpdateExerciseCommandHandler(
 
         await unitOfWork.SaveEntitiesAsync(cancellationToken);
 
-        return (await exercises.FindDetailAsync(exercise.Id, cancellationToken))!;
+        var detail = await exercises.FindDetailAsync(exercise.Id, cancellationToken);
+        return detail is null ? Result.NotFound() : detail;
     }
 }
