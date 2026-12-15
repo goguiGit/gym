@@ -150,10 +150,13 @@ export default function SearchPage() {
         </p>
       )}
 
-      {state.status === 'ready' && state.result.items.length === 0 && (
-        <p className="notice">
-          {filtered ? 'Ningún ejercicio coincide con la búsqueda. ' : 'No hay ejercicios.'}
-          {filtered && <button onClick={clearFilters}>Quitar filtros</button>}
+      {/* The list changes in place: the count is what tells a screen reader, and anyone, that the search answered. */}
+      {state.status === 'ready' && (
+        <p className="notice summary" role="status">
+          {state.result.total > 0
+            ? `${state.result.total} ${state.result.total === 1 ? 'ejercicio' : 'ejercicios'}`
+            : filtered ? 'Ningún ejercicio coincide con la búsqueda. ' : 'No hay ejercicios.'}
+          {state.result.total === 0 && filtered && <button onClick={clearFilters}>Quitar filtros</button>}
         </p>
       )}
 

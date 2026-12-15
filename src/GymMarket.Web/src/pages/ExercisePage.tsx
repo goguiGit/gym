@@ -15,10 +15,10 @@ function credit(media: { licenseAuthor: string | null; license: string | null })
   return [media.licenseAuthor, media.license].filter(Boolean).join(' · ')
 }
 
-function Photo({ photo }: { photo: MediaInfo }) {
+function Photo({ photo, alt }: { photo: MediaInfo; alt: string }) {
   return (
     <figure>
-      <img src={mediaUrl(photo.id)} alt="" />
+      <img src={mediaUrl(photo.id)} alt={alt} />
       {photo.license && <figcaption>Foto: {credit(photo)}</figcaption>}
     </figure>
   )
@@ -83,6 +83,7 @@ export default function ExercisePage() {
 
   return (
     <article className="exercise">
+      <title>{`${exercise.name} · Gym Market`}</title>
       {backLink}
       <h1>
         {exercise.name}
@@ -101,7 +102,7 @@ export default function ExercisePage() {
 
       {exercise.photos.length > 0 && (
         <div className="gallery">
-          {exercise.photos.map(photo => <Photo key={photo.id} photo={photo} />)}
+          {exercise.photos.map((photo, index) => <Photo key={photo.id} photo={photo} alt={`${exercise.name}, foto ${index + 1}`} />)}
         </div>
       )}
 

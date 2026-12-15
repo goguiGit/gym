@@ -75,6 +75,10 @@ textarea {
   color: #59616b;
 }
 
+.summary {
+  margin: 0 0 0.8rem;
+}
+
 .filters {
   display: flex;
   flex-wrap: wrap;
