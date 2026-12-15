@@ -83,6 +83,8 @@ export default function ExercisePage() {
         </div>
       )}
 
+      {!exercise.gif && exercise.photos.length === 0 && <p className="notice">Este ejercicio todavía no tiene fotos.</p>}
+
       <dl className="facts">
         {exercise.mainMuscle && (<><dt>Músculo principal</dt><dd>{exercise.mainMuscle.name}</dd></>)}
         {exercise.secondaryMuscles.length > 0 && (

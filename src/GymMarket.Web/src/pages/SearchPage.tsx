@@ -10,6 +10,14 @@ type State =
   | { status: 'error' }
   | { status: 'ready'; result: PagedResult<ExerciseListItem> }
 
+// An empty grey box reads as a broken image: say whether there is no photo or it failed to load.
+function Thumbnail({ mediaId }: { mediaId: number | null }) {
+  const [failed, setFailed] = useState(false)
+  if (!mediaId) return <div className="placeholder">Sin foto</div>
+  if (failed) return <div className="placeholder">No se pudo cargar la imagen</div>
+  return <img src={mediaUrl(mediaId)} alt="" loading="lazy" onError={() => setFailed(true)} />
+}
+
 export default function SearchPage() {
   const [params, setParams] = useSearchParams()
   const { search } = useLocation()
@@ -126,9 +134,7 @@ export default function SearchPage() {
             {state.result.items.map(item => (
               <li key={item.id}>
                 <Link to={`/ejercicios/${item.id}`} className="card">
-                  {item.thumbnailId
-                    ? <img src={mediaUrl(item.thumbnailId)} alt="" loading="lazy" />
-                    : <div className="placeholder" aria-hidden="true" />}
+                  <Thumbnail mediaId={item.thumbnailId} />
                   <div className="card-body">
                     <strong>{item.name}</strong>
                     {item.language === 'en' && <span className="badge" title="Sin traducir">EN</span>}

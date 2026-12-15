@@ -133,6 +133,17 @@ textarea {
   background: #e1e4e8;
 }
 
+.placeholder {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0.5rem;
+  text-align: center;
+  font-size: 0.85rem;
+  color: #59616b;
+  background: #f0f2f5;
+}
+
 .card-body {
   padding: 0.6rem 0.8rem;
 }
