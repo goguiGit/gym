@@ -3,8 +3,8 @@ using GymMarket.Api.Features.Auth;
 using GymMarket.Api.Features.Exercises;
 using GymMarket.Api.Features.Lookups;
 using GymMarket.Api.Features.Media;
-using GymMarket.Api.Import.Wger;
 using GymMarket.Application.Extensions;
+using GymMarket.Application.UseCases.Exercises.Commands.ImportWgerExercises;
 using GymMarket.Infrastructure.Extensions;
 using Microsoft.AspNetCore.Authentication.Cookies;
 
@@ -20,15 +20,6 @@ builder.Services.AddApplicationServices();
 builder.Services.AddInfrastructureServices(builder.Configuration);
 builder.Services.ConfigureHttpJsonOptions(options =>
     options.SerializerOptions.Converters.Add(new JsonStringEnumConverter()));
-
-builder.Services.AddHttpClient<WgerClient>(http =>
-{
-    http.BaseAddress = new Uri(WgerClient.BaseUrl);
-    http.DefaultRequestHeaders.UserAgent.ParseAdd("GymMarket-importer");
-    http.MaxResponseContentBufferSize = 25 * 1024 * 1024;
-    http.Timeout = TimeSpan.FromSeconds(60);
-});
-builder.Services.AddScoped<WgerImporter>();
 
 builder.Services.Configure<AdminOptions>(builder.Configuration.GetSection("Admin"));
 builder.Services.AddAuthentication(CookieAuthenticationDefaults.AuthenticationScheme)
@@ -64,7 +55,7 @@ if (args is ["import-wger"])
     using var scope = app.Services.CreateScope();
     try
     {
-        var summary = await scope.ServiceProvider.GetRequiredService<WgerImporter>().ImportAsync(CancellationToken.None);
+        var summary = (await scope.ServiceProvider.GetRequiredService<IMediator>().Send(new ImportWgerExercisesCommand())).Value;
         Console.WriteLine($"Importados: {summary.Imported} · Ya existían: {summary.AlreadyThere} · " +
             $"Sin texto en español ni inglés: {summary.NoSpanishOrEnglish} · Imágenes omitidas: {summary.ImagesSkipped}");
     }

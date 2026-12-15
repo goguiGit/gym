@@ -11,4 +11,7 @@ public sealed class EquipmentRepository(GymMarketDbContext db) : IEquipmentRepos
 
     public Task<bool> ExistsAsync(int id, CancellationToken cancellationToken) =>
         db.Equipment.AnyAsync(e => e.Id == id, cancellationToken);
+
+    public Task<Dictionary<int, int>> GetIdsByWgerIdAsync(CancellationToken cancellationToken) =>
+        db.Equipment.Where(e => e.WgerId != null).ToDictionaryAsync(e => e.WgerId!.Value, e => e.Id, cancellationToken);
 }

@@ -90,6 +90,19 @@ public sealed class ExerciseRepository(GymMarketDbContext db) : IExerciseReposit
     public async Task<bool> DeleteAsync(int id, CancellationToken cancellationToken) =>
         await db.Exercises.Where(e => e.Id == id).ExecuteDeleteAsync(cancellationToken) > 0;
 
+    public async Task<HashSet<int>> GetSourceIdsAsync(ExerciseSource source, CancellationToken cancellationToken) =>
+        (await db.Exercises
+            .Where(e => e.Source == source && e.SourceId != null)
+            .Select(e => e.SourceId!.Value)
+            .ToListAsync(cancellationToken)).ToHashSet();
+
+    public async Task SaveImportedAsync(Exercise exercise, CancellationToken cancellationToken)
+    {
+        db.Exercises.Add(exercise);
+        await db.SaveChangesAsync(cancellationToken);
+        db.ChangeTracker.Clear();
+    }
+
     public Task<MediaContent?> FindMediaContentAsync(int mediaId, CancellationToken cancellationToken) =>
         db.ExerciseMedia
             .Where(m => m.Id == mediaId)

@@ -24,6 +24,13 @@ public static class DependencyInjectionExtensions
         services.AddScoped<IEquipmentRepository, EquipmentRepository>();
         services.AddScoped<IUnitOfWork, UnitOfWork>();
         services.AddSingleton<IImageProcessor, ImageProcessor>();
+        services.AddHttpClient<IWgerClient, WgerClient>(http =>
+        {
+            http.BaseAddress = new Uri(WgerClient.BaseUrl);
+            http.DefaultRequestHeaders.UserAgent.ParseAdd("GymMarket-importer");
+            http.MaxResponseContentBufferSize = 25 * 1024 * 1024;
+            http.Timeout = TimeSpan.FromSeconds(60);
+        });
 
         return services;
     }

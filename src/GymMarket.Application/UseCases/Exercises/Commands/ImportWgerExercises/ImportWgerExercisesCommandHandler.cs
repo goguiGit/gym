@@ -1,15 +1,18 @@
-using GymMarket.Infrastructure;
 using GymMarket.Application.Exceptions;
 using GymMarket.Application.Interfaces;
-using GymMarket.Application.Models;
 using GymMarket.Application.Services;
-using Microsoft.EntityFrameworkCore;
+using GymMarket.Application.UseCases.Exercises.Commands.ImportWgerExercises.Models;
 
-namespace GymMarket.Api.Import.Wger;
+namespace GymMarket.Application.UseCases.Exercises.Commands.ImportWgerExercises;
 
-public record ImportSummary(int Imported, int AlreadyThere, int NoSpanishOrEnglish, int ImagesSkipped);
-
-public sealed class WgerImporter(GymMarketDbContext db, WgerClient wger, IImageProcessor images, ThumbnailUpdater thumbnails)
+public sealed class ImportWgerExercisesCommandHandler(
+    IExerciseRepository exercises,
+    IMuscleRepository muscleRepository,
+    IEquipmentRepository equipmentRepository,
+    IWgerClient wger,
+    IImageProcessor images,
+    ThumbnailUpdater thumbnails)
+    : IRequestHandler<ImportWgerExercisesCommand, Result<ImportSummary>>
 {
     private const int SpanishLanguageId = 4;
     private const int EnglishLanguageId = 2;
@@ -17,20 +20,17 @@ public sealed class WgerImporter(GymMarketDbContext db, WgerClient wger, IImageP
     private const int MaxPhotos = 5;
     private const int MaxNameLength = 200;
 
-    public async Task<ImportSummary> ImportAsync(CancellationToken ct)
+    public async Task<Result<ImportSummary>> Handle(ImportWgerExercisesCommand request, CancellationToken cancellationToken)
     {
-        var licenses = await wger.GetLicensesAsync(ct);
-        var muscles = await db.Muscles.Where(m => m.WgerId != null).ToDictionaryAsync(m => m.WgerId!.Value, m => m.Id, ct);
-        var equipment = await db.Equipment.Where(e => e.WgerId != null).ToDictionaryAsync(e => e.WgerId!.Value, e => e.Id, ct);
+        var licenses = await wger.GetLicensesAsync(cancellationToken);
+        var muscles = await muscleRepository.GetIdsByWgerIdAsync(cancellationToken);
+        var equipment = await equipmentRepository.GetIdsByWgerIdAsync(cancellationToken);
         var bodyweight = equipment[BodyweightWgerId];
-        var existing = (await db.Exercises
-            .Where(e => e.Source == ExerciseSource.Wger && e.SourceId != null)
-            .Select(e => e.SourceId!.Value)
-            .ToListAsync(ct)).ToHashSet();
+        var existing = await exercises.GetSourceIdsAsync(ExerciseSource.Wger, cancellationToken);
 
         int imported = 0, alreadyThere = 0, noText = 0, imagesSkipped = 0;
 
-        await foreach (var item in wger.GetExercisesAsync(ct))
+        await foreach (var item in wger.GetExercisesAsync(cancellationToken))
         {
             if (!existing.Add(item.Id)) { alreadyThere++; continue; }
 
@@ -69,7 +69,7 @@ public sealed class WgerImporter(GymMarketDbContext db, WgerClient wger, IImageP
             var sortOrder = 0;
             foreach (var image in item.Images.OrderByDescending(i => i.IsMain).Take(MaxPhotos))
             {
-                var photo = await TryDownloadPhotoAsync(image.Image, ct);
+                var photo = await TryDownloadPhotoAsync(image.Image, cancellationToken);
                 if (photo is null) { imagesSkipped++; continue; }
 
                 exercise.Media.Add(new ExerciseMedia
@@ -86,24 +86,21 @@ public sealed class WgerImporter(GymMarketDbContext db, WgerClient wger, IImageP
             }
             thumbnails.Refresh(exercise);
 
-            // One save per exercise: a failure later in the run keeps what was already imported.
-            db.Exercises.Add(exercise);
-            await db.SaveChangesAsync(ct);
-            db.ChangeTracker.Clear();
+            await exercises.SaveImportedAsync(exercise, cancellationToken);
             imported++;
         }
 
         return new ImportSummary(imported, alreadyThere, noText, imagesSkipped);
     }
 
-    private async Task<byte[]?> TryDownloadPhotoAsync(string url, CancellationToken ct)
+    private async Task<byte[]?> TryDownloadPhotoAsync(string url, CancellationToken cancellationToken)
     {
         try
         {
-            return images.ShrinkPhoto(await wger.DownloadAsync(url, ct));
+            return images.ShrinkPhoto(await wger.DownloadAsync(url, cancellationToken));
         }
         catch (Exception ex) when (ex is HttpRequestException or InvalidImageException
-            || (ex is TaskCanceledException && !ct.IsCancellationRequested))
+            || (ex is TaskCanceledException && !cancellationToken.IsCancellationRequested))
         {
             return null;
         }

@@ -14,4 +14,7 @@ public sealed class MuscleRepository(GymMarketDbContext db) : IMuscleRepository
 
     public Task<int> CountAsync(IReadOnlyList<int> ids, CancellationToken cancellationToken) =>
         db.Muscles.CountAsync(m => ids.Contains(m.Id), cancellationToken);
+
+    public Task<Dictionary<int, int>> GetIdsByWgerIdAsync(CancellationToken cancellationToken) =>
+        db.Muscles.Where(m => m.WgerId != null).ToDictionaryAsync(m => m.WgerId!.Value, m => m.Id, cancellationToken);
 }

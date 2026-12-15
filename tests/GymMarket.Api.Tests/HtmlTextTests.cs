@@ -1,4 +1,4 @@
-using GymMarket.Api.Import;
+using GymMarket.Application.UseCases.Exercises.Commands.ImportWgerExercises;
 using Shouldly;
 
 namespace GymMarket.Api.Tests;

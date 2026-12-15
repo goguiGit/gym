@@ -14,6 +14,12 @@ public interface IExerciseRepository
 
     Task<bool> DeleteAsync(int id, CancellationToken cancellationToken);
 
+    Task<HashSet<int>> GetSourceIdsAsync(ExerciseSource source, CancellationToken cancellationToken);
+
+    // Saves the exercise on its own and stops tracking it: a long import keeps what it
+    // already saved when a later item fails, and does not hold every photo in memory.
+    Task SaveImportedAsync(Exercise exercise, CancellationToken cancellationToken);
+
     Task<MediaContent?> FindMediaContentAsync(int mediaId, CancellationToken cancellationToken);
 
     Task<bool> MediaExistsAsync(int mediaId, CancellationToken cancellationToken);

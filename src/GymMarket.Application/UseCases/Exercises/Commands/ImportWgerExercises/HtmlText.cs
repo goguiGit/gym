@@ -1,7 +1,7 @@
 using System.Net;
 using System.Text.RegularExpressions;
 
-namespace GymMarket.Api.Import;
+namespace GymMarket.Application.UseCases.Exercises.Commands.ImportWgerExercises;
 
 public static partial class HtmlText
 {

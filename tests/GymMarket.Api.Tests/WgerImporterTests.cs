@@ -1,8 +1,10 @@
-using GymMarket.Api.Import.Wger;
 using GymMarket.Application.Exceptions;
 using GymMarket.Application.Interfaces;
 using GymMarket.Application.Models;
 using GymMarket.Application.Services;
+using GymMarket.Application.UseCases.Exercises.Commands.ImportWgerExercises;
+using GymMarket.Application.UseCases.Exercises.Commands.ImportWgerExercises.Models;
+using GymMarket.Infrastructure.Repositories;
 using GymMarket.Infrastructure.Services;
 using Microsoft.EntityFrameworkCore;
 using Shouldly;
@@ -15,11 +17,15 @@ public class WgerImporterTests(ApiFactory factory) : IAsyncLifetime
     public Task InitializeAsync() => factory.ResetAsync();
     public Task DisposeAsync() => Task.CompletedTask;
 
-    private Task<ImportSummary> ImportAsync() => factory.WithDbAsync(db =>
+    private Task<ImportSummary> ImportAsync() => factory.WithDbAsync(async db =>
     {
         var client = new WgerClient(new HttpClient(new FakeWgerHandler()) { BaseAddress = new Uri(WgerClient.BaseUrl) });
         var images = new ImageProcessor();
-        return new WgerImporter(db, client, images, new ThumbnailUpdater(images)).ImportAsync(CancellationToken.None);
+        var handler = new ImportWgerExercisesCommandHandler(
+            new ExerciseRepository(db), new MuscleRepository(db), new EquipmentRepository(db),
+            client, images, new ThumbnailUpdater(images));
+
+        return (await handler.Handle(new ImportWgerExercisesCommand(), CancellationToken.None)).Value;
     });
 
     private Task<Exercise> LoadAsync(int sourceId) => factory.WithDbAsync(db => db.Exercises

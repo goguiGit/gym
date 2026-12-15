@@ -1,4 +1,4 @@
-namespace GymMarket.Api.Import.Wger;
+namespace GymMarket.Application.UseCases.Exercises.Commands.ImportWgerExercises.Models;
 
 public record WgerPage<T>(string? Next, IReadOnlyList<T> Results);
 

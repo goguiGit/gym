@@ -7,4 +7,6 @@ public interface IMuscleRepository
     Task<bool> ExistsAsync(int id, CancellationToken cancellationToken);
 
     Task<int> CountAsync(IReadOnlyList<int> ids, CancellationToken cancellationToken);
+
+    Task<Dictionary<int, int>> GetIdsByWgerIdAsync(CancellationToken cancellationToken);
 }
