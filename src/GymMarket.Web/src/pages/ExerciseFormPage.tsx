@@ -1,4 +1,5 @@
 import { useEffect, useState, type ChangeEvent, type FormEvent } from 'react'
+import { flushSync } from 'react-dom'
 import { Link, useNavigate, useParams } from 'react-router'
 import { getEquipment, getExercise, getMuscles, mediaUrl, saveExercise } from '../api.ts'
 import { lastSearch } from '../searchMemory.ts'
@@ -42,7 +43,7 @@ const pick = (file: File): Picked => ({ file, url: URL.createObjectURL(file) })
 const canPreview = (file: File) => !/\.hei[cf]$/i.test(file.name) && !file.type.startsWith('image/hei')
 
 function FieldError({ messages }: { messages?: string[] }) {
-  return messages?.map(message => <p key={message} className="error">{message}</p>) ?? null
+  return messages?.map(message => <p key={message} className="error" role="alert">{message}</p>) ?? null
 }
 
 function StoredMedia({ media, removed, onToggle }: { media: MediaInfo; removed: boolean; onToggle(): void }) {
@@ -194,7 +195,9 @@ function ExerciseForm({ id }: { id?: number }) {
         navigate(`/ejercicios/${result.exercise.id}`)
         return
       }
-      setErrors(result.errors)
+      // The save button is far below the first fields: bring the first error into view.
+      flushSync(() => setErrors(result.errors))
+      document.querySelector('.error')?.scrollIntoView({ block: 'center' })
     } catch {
       setErrors({ form: ['No se pudo guardar.'] })
     }
