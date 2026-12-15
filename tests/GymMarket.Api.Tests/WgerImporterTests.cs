@@ -1,5 +1,3 @@
-using GymMarket.Application.Exceptions;
-using GymMarket.Application.Interfaces;
 using GymMarket.Application.Models;
 using GymMarket.Application.Services;
 using GymMarket.Application.UseCases.Exercises.Commands.ImportWgerExercises;

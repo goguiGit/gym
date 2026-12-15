@@ -1,5 +1,4 @@
 using GymMarket.Application.Exceptions;
-using GymMarket.Application.Interfaces;
 using GymMarket.Application.Models;
 using GymMarket.Application.Services;
 using GymMarket.Infrastructure.Services;

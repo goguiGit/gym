@@ -45,3 +45,5 @@ public sealed class WgerClient(HttpClient http) : IWgerClient
         return url;
     }
 }
+
+internal sealed record WgerPage<T>(string? Next, IReadOnlyList<T> Results);

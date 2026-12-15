@@ -1,7 +1,5 @@
 namespace GymMarket.Application.UseCases.Exercises.Commands.ImportWgerExercises.Models;
 
-public record WgerPage<T>(string? Next, IReadOnlyList<T> Results);
-
 public record WgerRef(int Id);
 
 public record WgerTranslation(string Name, string? Description, int Language, int License, string? LicenseAuthor);
