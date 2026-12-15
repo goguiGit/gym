@@ -75,10 +75,11 @@ export default function SearchPage() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [text])
 
+  // Reintentar loads the filters again too: they fail together with the list when the API is down.
   useEffect(() => {
     getMuscles().then(setMuscles).catch(() => setMuscles([]))
     getEquipment().then(setEquipment).catch(() => setEquipment([]))
-  }, [])
+  }, [attempt])
 
   useEffect(() => {
     let current = true
@@ -135,8 +136,9 @@ export default function SearchPage() {
       {state.status === 'loading' && <p className="notice">Cargando…</p>}
 
       {state.status === 'error' && (
-        <p className="notice">
-          No se pudo cargar. <button disabled={busy} onClick={() => setAttempt(a => a + 1)}>Reintentar</button>
+        <p className="notice" role="alert">
+          No se pudo cargar el catálogo. Comprueba que Gym Market está en marcha y vuelve a intentarlo.{' '}
+          <button disabled={busy} onClick={() => setAttempt(a => a + 1)}>Reintentar</button>
         </p>
       )}
 

@@ -26,7 +26,9 @@ function Photo({ photo }: { photo: MediaInfo }) {
 
 export default function ExercisePage() {
   const id = Number(useParams().id)
-  const [loaded, setLoaded] = useState<{ id: number; state: State }>()
+  const [attempt, setAttempt] = useState(0)
+  const key = `${id}/${attempt}`
+  const [loaded, setLoaded] = useState<{ id: number; key: string; state: State }>()
   const state: State = loaded?.id === id ? loaded.state : { status: 'loading' }
   const { userName } = useAdmin()
   const navigate = useNavigate()
@@ -53,23 +55,35 @@ export default function ExercisePage() {
   useEffect(() => {
     let current = true
     getExercise(id)
-      .then(exercise => current && setLoaded({ id, state: exercise ? { status: 'ready', exercise } : { status: 'missing' } }))
-      .catch(() => current && setLoaded({ id, state: { status: 'error' } }))
+      .then(exercise => current && setLoaded({ id, key, state: exercise ? { status: 'ready', exercise } : { status: 'missing' } }))
+      .catch(() => current && setLoaded({ id, key, state: { status: 'error' } }))
     return () => {
       current = false
     }
-  }, [id])
+  }, [id, key])
+
+  const backLink = <Link to={`/${lastSearch}`} className="back" onClick={back}>← Volver</Link>
 
   if (state.status === 'loading') return <p className="notice">Cargando…</p>
-  if (state.status === 'error') return <p className="notice">No se pudo cargar.</p>
-  if (state.status === 'missing') return <p className="notice">Este ejercicio no existe</p>
+  if (state.status === 'error') {
+    return (
+      <>
+        {backLink}
+        <p className="notice" role="alert">
+          No se pudo cargar el ejercicio. Comprueba que Gym Market está en marcha y vuelve a intentarlo.{' '}
+          <button disabled={loaded?.key !== key} onClick={() => setAttempt(a => a + 1)}>Reintentar</button>
+        </p>
+      </>
+    )
+  }
+  if (state.status === 'missing') return <>{backLink}<p className="notice">Este ejercicio no existe.</p></>
 
   const { exercise } = state
   const { provenance } = exercise
 
   return (
     <article className="exercise">
-      <Link to={`/${lastSearch}`} className="back" onClick={back}>← Volver</Link>
+      {backLink}
       <h1>
         {exercise.name}
         {exercise.language === 'en' && <span className="badge" title="Sin traducir">EN</span>}
