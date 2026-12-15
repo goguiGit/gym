@@ -1,3 +1,5 @@
+using GymMarket.Application.Interfaces.Repositories;
+using GymMarket.Infrastructure.Repositories;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
@@ -14,6 +16,9 @@ public static class DependencyInjectionExtensions
         // Read when the context is built, not here: tests replace the connection string after this runs.
         services.AddDbContext<GymMarketDbContext>(options =>
             options.UseSqlServer(configuration.GetConnectionString(ConnectionStringName)));
+
+        services.AddScoped<IMuscleRepository, MuscleRepository>();
+        services.AddScoped<IEquipmentRepository, EquipmentRepository>();
 
         return services;
     }

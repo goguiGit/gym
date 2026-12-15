@@ -13,6 +13,7 @@
   </ItemGroup>
 
   <ItemGroup>
+    <ProjectReference Include="..\GymMarket.Application\GymMarket.Application.csproj" />
     <ProjectReference Include="..\GymMarket.Infrastructure\GymMarket.Infrastructure.csproj" />
   </ItemGroup>
 

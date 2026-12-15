@@ -5,6 +5,7 @@ using GymMarket.Api.Features.Lookups;
 using GymMarket.Api.Features.Media;
 using GymMarket.Api.Import.Wger;
 using GymMarket.Api.Media;
+using GymMarket.Application.Extensions;
 using GymMarket.Infrastructure.Extensions;
 using Microsoft.AspNetCore.Authentication.Cookies;
 
@@ -16,6 +17,7 @@ if (args is ["hash-password", var password])
 
 var builder = WebApplication.CreateBuilder(args);
 
+builder.Services.AddApplicationServices();
 builder.Services.AddInfrastructureServices(builder.Configuration);
 builder.Services.ConfigureHttpJsonOptions(options =>
     options.SerializerOptions.Converters.Add(new JsonStringEnumConverter()));

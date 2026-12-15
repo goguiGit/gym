@@ -1,6 +1,6 @@
 using System.Text.RegularExpressions;
 using GymMarket.Infrastructure;
-using GymMarket.Api.Features.Lookups;
+using GymMarket.Application.Models;
 using Microsoft.EntityFrameworkCore;
 
 namespace GymMarket.Api.Features.Exercises;

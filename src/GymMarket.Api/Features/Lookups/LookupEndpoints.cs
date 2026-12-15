@@ -1,18 +1,17 @@
-using GymMarket.Infrastructure;
-using Microsoft.EntityFrameworkCore;
+using GymMarket.Api.Extensions;
+using GymMarket.Application.UseCases.Lookups.Queries.GetEquipment;
+using GymMarket.Application.UseCases.Lookups.Queries.GetMuscles;
 
 namespace GymMarket.Api.Features.Lookups;
-
-public record LookupItem(int Id, string Name);
 
 public static class LookupEndpoints
 {
     public static void MapLookupEndpoints(this IEndpointRouteBuilder app)
     {
-        app.MapGet("/api/muscles", (GymMarketDbContext db) =>
-            db.Muscles.OrderBy(m => m.Name).Select(m => new LookupItem(m.Id, m.Name)).ToListAsync());
+        app.MapGet("/api/muscles", async (IMediator mediator, CancellationToken cancellationToken) =>
+            (await mediator.Send(new GetMusclesQuery(), cancellationToken)).ToResults());
 
-        app.MapGet("/api/equipment", (GymMarketDbContext db) =>
-            db.Equipment.OrderBy(e => e.Name).Select(e => new LookupItem(e.Id, e.Name)).ToListAsync());
+        app.MapGet("/api/equipment", async (IMediator mediator, CancellationToken cancellationToken) =>
+            (await mediator.Send(new GetEquipmentQuery(), cancellationToken)).ToResults());
     }
 }

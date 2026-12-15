@@ -1,4 +1,4 @@
-using GymMarket.Api.Features.Lookups;
+using GymMarket.Application.Models;
 
 namespace GymMarket.Api.Features.Exercises;
 

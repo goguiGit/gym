@@ -1,5 +1,5 @@
 using System.Net.Http.Json;
-using GymMarket.Api.Features.Lookups;
+using GymMarket.Application.Models;
 using Shouldly;
 
 namespace GymMarket.Api.Tests;
