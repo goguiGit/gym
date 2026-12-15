@@ -2,6 +2,29 @@
 
 Exercise knowledge base for gyms (v1, runs locally).
 
+## How it works
+
+![Architecture of Gym Market: a request goes from the browser through the Api, Application and Infrastructure projects to the database](docs/architecture/gym-market.svg)
+
+Interactive version: [docs/architecture/gym-market.html](docs/architecture/gym-market.html) (download the file and open it in a browser).
+
+The layers:
+
+- `GymMarket.Web`: React 19 single-page app. In development, Vite serves it on port 5173 and proxies `/api` to the API.
+- `GymMarket.Api` (port 5080): minimal API endpoints that only turn HTTP into a MediatR request and map the returned `Result` to an HTTP response. It also has the admin cookie login and the `hash-password` and `import-wger` commands.
+- `GymMarket.Application`: one MediatR handler per use case. It declares the interfaces (ports) it needs, such as `IExerciseRepository`.
+- `GymMarket.Domain`: the entities and enums. It depends on nothing.
+- `GymMarket.Infrastructure`: implements the ports with EF Core on SQL Server LocalDB, Magick.NET for images and an HTTPS client for wger.de.
+
+Project references: Api uses Application and Infrastructure, Infrastructure uses Application, Application uses Domain.
+
+One request, for example a search:
+
+1. The browser calls `/api/exercises` on the Vite dev server, which forwards it to the API.
+2. The endpoint sends a MediatR request. `ValidationBehavior` runs the FluentValidation validators, then the handler runs.
+3. The handler calls a repository interface. Infrastructure runs the query with EF Core against LocalDB.
+4. The handler returns a `Result` and the endpoint maps it to the HTTP response.
+
 ## Prerequisites
 
 - .NET 10 SDK (pinned in `global.json`)
