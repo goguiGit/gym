@@ -89,6 +89,22 @@ public class ExerciseSearchTests(ApiFactory factory) : IAsyncLifetime
     }
 
     [Fact]
+    public async Task Exercises_with_a_thumbnail_come_before_those_without()
+    {
+        await factory.WithDbAsync(async db =>
+        {
+            await TestData.AddExerciseAsync(db, "A sin foto");
+            await TestData.AddExerciseAsync(db, "C con foto", media: [TestData.Media(MediaKind.Thumbnail)]);
+            await TestData.AddExerciseAsync(db, "B con foto", media: [TestData.Media(MediaKind.Thumbnail)]);
+            return true;
+        });
+
+        var result = await SearchAsync("");
+
+        result.Items.Select(i => i.Name).ShouldBe(["B con foto", "C con foto", "A sin foto"]);
+    }
+
+    [Fact]
     public async Task Item_thumbnail_id_is_the_thumbnail_media()
     {
         var thumbnailId = await factory.WithDbAsync(async db =>

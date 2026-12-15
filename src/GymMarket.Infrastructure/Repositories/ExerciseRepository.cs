@@ -24,7 +24,9 @@ public sealed class ExerciseRepository(GymMarketDbContext db) : IExerciseReposit
 
         var total = await query.CountAsync(cancellationToken);
         var items = await query
-            .OrderBy(e => e.Name).ThenBy(e => e.Id)
+            // Most imported exercises have no image: by name alone, the first pages are cards without a photo.
+            .OrderByDescending(e => e.Media.Any(m => m.Kind == MediaKind.Thumbnail))
+            .ThenBy(e => e.Name).ThenBy(e => e.Id)
             .Skip((page - 1) * pageSize).Take(pageSize)
             .Select(e => new ExerciseListItem(
                 e.Id,
