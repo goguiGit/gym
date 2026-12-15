@@ -24,7 +24,7 @@ namespace GymMarket.Api.Data.Migrations
 
             SqlServerModelBuilderExtensions.UseIdentityColumns(modelBuilder);
 
-            modelBuilder.Entity("GymMarket.Api.Data.Equipment", b =>
+            modelBuilder.Entity("GymMarket.Domain.Entities.Equipment", b =>
                 {
                     b.Property<int>("Id")
                         .ValueGeneratedOnAdd()
@@ -126,7 +126,7 @@ namespace GymMarket.Api.Data.Migrations
                         });
                 });
 
-            modelBuilder.Entity("GymMarket.Api.Data.Muscle", b =>
+            modelBuilder.Entity("GymMarket.Domain.Entities.Muscle", b =>
                 {
                     b.Property<int>("Id")
                         .ValueGeneratedOnAdd()

@@ -1,6 +1,7 @@
 <Solution>
   <Folder Name="/src/">
     <Project Path="src/GymMarket.Api/GymMarket.Api.csproj" />
+    <Project Path="src/GymMarket.Domain/GymMarket.Domain.csproj" />
   </Folder>
   <Folder Name="/tests/">
     <Project Path="tests/GymMarket.Api.Tests/GymMarket.Api.Tests.csproj" />

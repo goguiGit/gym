@@ -25,7 +25,7 @@ namespace GymMarket.Api.Data.Migrations
 
             SqlServerModelBuilderExtensions.UseIdentityColumns(modelBuilder);
 
-            modelBuilder.Entity("GymMarket.Api.Data.Equipment", b =>
+            modelBuilder.Entity("GymMarket.Domain.Entities.Equipment", b =>
                 {
                     b.Property<int>("Id")
                         .ValueGeneratedOnAdd()
@@ -127,7 +127,7 @@ namespace GymMarket.Api.Data.Migrations
                         });
                 });
 
-            modelBuilder.Entity("GymMarket.Api.Data.Exercise", b =>
+            modelBuilder.Entity("GymMarket.Domain.Entities.Exercise", b =>
                 {
                     b.Property<int>("Id")
                         .ValueGeneratedOnAdd()
@@ -200,7 +200,7 @@ namespace GymMarket.Api.Data.Migrations
                     b.ToTable("Exercises");
                 });
 
-            modelBuilder.Entity("GymMarket.Api.Data.ExerciseMedia", b =>
+            modelBuilder.Entity("GymMarket.Domain.Entities.ExerciseMedia", b =>
                 {
                     b.Property<int>("Id")
                         .ValueGeneratedOnAdd()
@@ -250,7 +250,7 @@ namespace GymMarket.Api.Data.Migrations
                     b.ToTable("ExerciseMedia");
                 });
 
-            modelBuilder.Entity("GymMarket.Api.Data.ExerciseSecondaryMuscle", b =>
+            modelBuilder.Entity("GymMarket.Domain.Entities.ExerciseSecondaryMuscle", b =>
                 {
                     b.Property<int>("ExerciseId")
                         .HasColumnType("int");
@@ -265,7 +265,7 @@ namespace GymMarket.Api.Data.Migrations
                     b.ToTable("ExerciseSecondaryMuscle");
                 });
 
-            modelBuilder.Entity("GymMarket.Api.Data.Muscle", b =>
+            modelBuilder.Entity("GymMarket.Domain.Entities.Muscle", b =>
                 {
                     b.Property<int>("Id")
                         .ValueGeneratedOnAdd()
@@ -385,15 +385,15 @@ namespace GymMarket.Api.Data.Migrations
                         });
                 });
 
-            modelBuilder.Entity("GymMarket.Api.Data.Exercise", b =>
+            modelBuilder.Entity("GymMarket.Domain.Entities.Exercise", b =>
                 {
-                    b.HasOne("GymMarket.Api.Data.Equipment", "Equipment")
+                    b.HasOne("GymMarket.Domain.Entities.Equipment", "Equipment")
                         .WithMany()
                         .HasForeignKey("EquipmentId")
                         .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired();
 
-                    b.HasOne("GymMarket.Api.Data.Muscle", "MainMuscle")
+                    b.HasOne("GymMarket.Domain.Entities.Muscle", "MainMuscle")
                         .WithMany()
                         .HasForeignKey("MainMuscleId")
                         .OnDelete(DeleteBehavior.Restrict);
@@ -403,24 +403,24 @@ namespace GymMarket.Api.Data.Migrations
                     b.Navigation("MainMuscle");
                 });
 
-            modelBuilder.Entity("GymMarket.Api.Data.ExerciseMedia", b =>
+            modelBuilder.Entity("GymMarket.Domain.Entities.ExerciseMedia", b =>
                 {
-                    b.HasOne("GymMarket.Api.Data.Exercise", null)
+                    b.HasOne("GymMarket.Domain.Entities.Exercise", null)
                         .WithMany("Media")
                         .HasForeignKey("ExerciseId")
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
                 });
 
-            modelBuilder.Entity("GymMarket.Api.Data.ExerciseSecondaryMuscle", b =>
+            modelBuilder.Entity("GymMarket.Domain.Entities.ExerciseSecondaryMuscle", b =>
                 {
-                    b.HasOne("GymMarket.Api.Data.Exercise", null)
+                    b.HasOne("GymMarket.Domain.Entities.Exercise", null)
                         .WithMany("SecondaryMuscles")
                         .HasForeignKey("ExerciseId")
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
 
-                    b.HasOne("GymMarket.Api.Data.Muscle", "Muscle")
+                    b.HasOne("GymMarket.Domain.Entities.Muscle", "Muscle")
                         .WithMany()
                         .HasForeignKey("MuscleId")
                         .OnDelete(DeleteBehavior.Restrict)
@@ -429,7 +429,7 @@ namespace GymMarket.Api.Data.Migrations
                     b.Navigation("Muscle");
                 });
 
-            modelBuilder.Entity("GymMarket.Api.Data.Exercise", b =>
+            modelBuilder.Entity("GymMarket.Domain.Entities.Exercise", b =>
                 {
                     b.Navigation("Media");
 

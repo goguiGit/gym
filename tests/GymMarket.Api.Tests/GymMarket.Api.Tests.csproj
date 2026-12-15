@@ -14,6 +14,8 @@
   </ItemGroup>
 
   <ItemGroup>
+    <Using Include="GymMarket.Domain.Entities" />
+    <Using Include="GymMarket.Domain.Enums" />
     <Using Include="Xunit" />
   </ItemGroup>
 
