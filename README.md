@@ -28,7 +28,7 @@ One request, for example a search:
 ## Prerequisites
 
 - .NET 10 SDK (pinned in `global.json`)
-- Node.js 20 or later
+- Node.js 22.22 or later
 - SQL Server LocalDB (`(localdb)\MSSQLLocalDB`)
 
 ## Admin account

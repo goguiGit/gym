@@ -1,6 +1,7 @@
 <#
 .SYNOPSIS
-Stops what dev-up.ps1 started: the Vite dev server and GymMarket.Api.
+Stops whatever listens on ports 5173 and 5080 (the Vite dev server and GymMarket.Api),
+whether dev-up.ps1 started it or not, and every GymMarket.Api process.
 #>
 
 function Stop-Port([string] $Name, [int] $Port) {

@@ -1,6 +1,6 @@
 namespace GymMarket.Infrastructure;
 
-// Ids equal wger's muscle and equipment ids so imported exercises map one to one.
+// The import matches wger's muscle and equipment ids through WgerId, not Id: the two are equal here only by convention.
 public static class SeedData
 {
     public static readonly Muscle[] Muscles =

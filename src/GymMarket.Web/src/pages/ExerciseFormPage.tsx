@@ -4,7 +4,7 @@ import { getEquipment, getExercise, getMuscles, mediaUrl, saveExercise } from '.
 import { lastSearch } from '../searchMemory.ts'
 import { levelLabels, type ExerciseDetail, type LookupItem, type MediaInfo } from '../types.ts'
 
-// Same limits as the API (ExerciseFormReader), checked here before uploading.
+// Same limits as the API (ExerciseLimits), checked here before uploading.
 const MaxPhotos = 5
 const MaxPhotoBytes = 20 * 1024 * 1024
 const MaxGifBytes = 10 * 1024 * 1024

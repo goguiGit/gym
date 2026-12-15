@@ -11,7 +11,7 @@ Gym Market is an exercise knowledge base for gyms. Anyone searches and views exe
 
 ## Build & Run
 
-Prerequisites: .NET 10 SDK (pinned in `global.json`), Node.js 20 or later, SQL Server LocalDB (`(localdb)\MSSQLLocalDB`).
+Prerequisites: .NET 10 SDK (pinned in `global.json`), Node.js 22.22 or later, SQL Server LocalDB (`(localdb)\MSSQLLocalDB`).
 
 ```
 dotnet build GymMarket.slnx
@@ -35,7 +35,7 @@ dotnet user-secrets set Admin:PasswordHash "<hash printed above>" --project src/
 
 - The API creates or updates the `GymMarket` database when it starts in Development.
 - `import-wger` takes about 3 minutes the first time (about 980 exercises and 400 photos). The database then takes about 144 MB, far below the 10 GB limit of LocalDB. Running it again only adds exercises not imported yet.
-- `/dev-up` and `/dev-down` (`scripts/dev-up.ps1`, `scripts/dev-down.ps1`) start and stop the API (:5080) and the web (:5173) for manual testing.
+- `/dev-up` and `/dev-down` (`scripts/dev-up.ps1`, `scripts/dev-down.ps1`) start and stop the API (:5080) and the web (:5173) for manual testing. `/dev-down` stops whatever listens on those two ports and every `GymMarket.Api` process, not only what `/dev-up` started. A running API locks its build output: stop it before `dotnet build` or `dotnet test`.
 - New EF migration: `dotnet tool restore`, then `dotnet ef migrations add <Name> --project src/GymMarket.Infrastructure --startup-project src/GymMarket.Api`.
 
 ## Testing
@@ -48,6 +48,7 @@ How to run one class or one test, the test database and the test helpers:
 Clean Architecture with CQRS: `Api` → `Application` → `Domain`; `Infrastructure` implements the interfaces that `Application` declares.
 Layers, request flow and the constraints that are easy to break: `.claude/rules/architecture.md` (auto-loaded when working on `src/`).
 Use case naming: `.claude/rules/cqrs-naming.md` (auto-loaded when working on a `UseCases/` folder).
+Overview for people, with a diagram made with archify: `README.md` ("How it works") and `docs/architecture/`. Update them when a layer or the request flow changes.
 
 ## Package Rules
 
@@ -60,9 +61,9 @@ Use case naming: `.claude/rules/cqrs-naming.md` (auto-loaded when working on a `
 
 ## Project-Specific Conventions
 
-- Text a user reads is Spanish: validation messages, the console output of `import-wger`, the web UI and its routes, the seeded muscle and equipment names. Code, comments, docs and commit messages are English.
+- Text a user reads is Spanish: validation messages, the console output of `import-wger`, the web UI and its routes, the seeded muscle and equipment names. Code, comments, docs and commit messages are English (the two files in `.claude/commands/` are Spanish).
 - Line endings are CRLF (`.gitattributes`).
-- Conventional commits: `feat:`, `fix:`, `refactor:`, `docs:`, `chore:`.
+- Conventional commits: `feat:`, `fix:`, `refactor:`, `test:`, `docs:`, `chore:`.
 
 ## Docs
 

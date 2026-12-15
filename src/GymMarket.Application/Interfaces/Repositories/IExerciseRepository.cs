@@ -12,6 +12,7 @@ public interface IExerciseRepository
 
     void Add(Exercise exercise);
 
+    // Deletes at once, outside the unit of work.
     Task<bool> DeleteAsync(int id, CancellationToken cancellationToken);
 
     Task<HashSet<int>> GetSourceIdsAsync(ExerciseSource source, CancellationToken cancellationToken);

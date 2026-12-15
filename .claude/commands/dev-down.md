@@ -1,5 +1,5 @@
 ---
-description: Apaga lo que levantó /dev-up (la web Vite y GymMarket.Api).
+description: Para lo que escuche en los puertos 5173 y 5080 (la web Vite y GymMarket.Api), sea o no de este proyecto, y todo proceso GymMarket.Api.
 ---
 
 Apaga la API y la web.
