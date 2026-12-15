@@ -20,10 +20,14 @@ Project references: Api uses Application and Infrastructure, Infrastructure uses
 
 One request, for example a search:
 
-1. The browser calls `/api/exercises` on the Vite dev server, which forwards it to the API.
-2. The endpoint sends a MediatR request. `ValidationBehavior` runs the FluentValidation validators, then the handler runs.
-3. The handler calls a repository interface. Infrastructure runs the query with EF Core against LocalDB.
-4. The handler returns a `Result` and the endpoint maps it to the HTTP response.
+![A search request goes from the search page through the Vite dev server, the Api endpoint, ValidationBehavior, the handler and the repository to the database, and the answer comes back the same way](docs/architecture/request-flow.svg)
+
+Interactive version: [docs/architecture/request-flow.html](docs/architecture/request-flow.html) (download the file and open it in a browser). Each participant links to the code it was drawn from.
+
+1. The search page calls `/api/exercises` on the Vite dev server, which forwards it to the API on port 5080.
+2. The endpoint sends a MediatR request. `ValidationBehavior` first runs the FluentValidation validators of that request. A search has none, so the handler runs. When a rule fails (creating or editing an exercise), it returns `Result.Invalid`: the handler never runs and the answer is HTTP 400 with the errors by field.
+3. The handler calls a repository interface. Infrastructure runs the query with EF Core against LocalDB: the total count, then one page of 20 exercises.
+4. The handler returns a `Result` and the endpoint maps it to the HTTP response: 200, 404 or 400.
 
 ## Prerequisites
 

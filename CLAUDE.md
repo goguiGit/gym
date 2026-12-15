@@ -48,7 +48,7 @@ How to run one class or one test, the test database and the test helpers:
 Clean Architecture with CQRS: `Api` → `Application` → `Domain`; `Infrastructure` implements the interfaces that `Application` declares.
 Layers, request flow and the constraints that are easy to break: `.claude/rules/architecture.md` (auto-loaded when working on `src/`).
 Use case naming: `.claude/rules/cqrs-naming.md` (auto-loaded when working on a `UseCases/` folder).
-Overview for people, with a diagram made with archify: `README.md` ("How it works") and `docs/architecture/`. Update them when a layer or the request flow changes.
+Overview for people, with diagrams made with archify (the layers and one request step by step): `README.md` ("How it works") and `docs/architecture/`. Update them when a layer or the request flow changes.
 
 ## Package Rules
 
