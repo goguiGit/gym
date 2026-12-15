@@ -198,13 +198,18 @@ textarea {
 
 .gallery figure {
   margin: 0;
-  max-width: 320px;
+  width: 320px;
+  max-width: 100%;
 }
 
+/* A fixed box, because the API does not send the size of a photo: the text below must not jump when it arrives. */
 .gallery img {
   display: block;
-  max-width: 100%;
+  width: 100%;
+  aspect-ratio: 4 / 3;
+  object-fit: contain;
   border-radius: 8px;
+  background: #fff;
 }
 
 figcaption {
