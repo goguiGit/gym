@@ -35,10 +35,12 @@ export default function SearchPage() {
   }
 
   const key = JSON.stringify([q, muscleId, equipmentId, page, attempt])
-  const state: State = loaded?.key === key ? loaded.state : { status: 'loading' }
+  // The last answer stays on screen until the next one arrives: an emptied list makes the page jump on every change.
+  const state: State = loaded?.state ?? { status: 'loading' }
+  const busy = loaded?.key !== key
 
   // Changing the search or a filter always goes back to page 1.
-  const update = (changes: Record<string, string | undefined>) => {
+  const update = (changes: Record<string, string | undefined>, replace = false) => {
     setParams(current => {
       const next = new URLSearchParams(current)
       for (const [key, value] of Object.entries(changes)) {
@@ -47,12 +49,18 @@ export default function SearchPage() {
       }
       if (!('page' in changes)) next.delete('page')
       return next
-    })
+    }, { replace })
+  }
+
+  const goToPage = (next: number) => {
+    update({ page: String(next) })
+    window.scrollTo(0, 0)
   }
 
   useEffect(() => {
     if (text.trim() === q) return
-    const timer = setTimeout(() => update({ q: text.trim() || undefined }), 300)
+    // Replaces the history entry: Back must not walk through every half-typed word.
+    const timer = setTimeout(() => update({ q: text.trim() || undefined }, true), 300)
     return () => clearTimeout(timer)
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [text])
@@ -106,7 +114,7 @@ export default function SearchPage() {
 
       {state.status === 'error' && (
         <p className="notice">
-          No se pudo cargar. <button onClick={() => setAttempt(a => a + 1)}>Reintentar</button>
+          No se pudo cargar. <button disabled={busy} onClick={() => setAttempt(a => a + 1)}>Reintentar</button>
         </p>
       )}
 
@@ -114,7 +122,7 @@ export default function SearchPage() {
 
       {state.status === 'ready' && state.result.items.length > 0 && (
         <>
-          <ul className="grid">
+          <ul className="grid" aria-busy={busy}>
             {state.result.items.map(item => (
               <li key={item.id}>
                 <Link to={`/ejercicios/${item.id}`} className="card">
@@ -131,9 +139,9 @@ export default function SearchPage() {
             ))}
           </ul>
           <nav className="pager">
-            <button disabled={page <= 1} onClick={() => update({ page: String(page - 1) })}>Anterior</button>
+            <button disabled={page <= 1} onClick={() => goToPage(page - 1)}>Anterior</button>
             <span>{page} / {lastPage}</span>
-            <button disabled={page >= lastPage} onClick={() => update({ page: String(page + 1) })}>Siguiente</button>
+            <button disabled={page >= lastPage} onClick={() => goToPage(page + 1)}>Siguiente</button>
           </nav>
         </>
       )}

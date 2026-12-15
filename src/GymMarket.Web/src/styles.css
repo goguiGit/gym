@@ -103,6 +103,12 @@ textarea {
   gap: 1rem;
 }
 
+/* The delay keeps a fast answer from blinking: only a slow one dims the list. */
+.grid[aria-busy='true'] {
+  opacity: 0.5;
+  transition: opacity 0.2s 0.3s;
+}
+
 .card {
   display: block;
   height: 100%;
