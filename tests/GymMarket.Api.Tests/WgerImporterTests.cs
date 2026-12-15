@@ -1,5 +1,9 @@
 using GymMarket.Api.Import.Wger;
-using GymMarket.Api.Media;
+using GymMarket.Application.Exceptions;
+using GymMarket.Application.Interfaces;
+using GymMarket.Application.Models;
+using GymMarket.Application.Services;
+using GymMarket.Infrastructure.Services;
 using Microsoft.EntityFrameworkCore;
 using Shouldly;
 
@@ -92,7 +96,7 @@ public class WgerImporterTests(ApiFactory factory) : IAsyncLifetime
         photos[0].License.ShouldBe("CC-BY-SA 3");
         photos[0].LicenseAuthor.ShouldBeNull();
         photos[1].LicenseAuthor.ShouldBe("someone");
-        ImageProcessor.Detect(photos[0].Content).ShouldBe(ImageKind.Jpeg);
+        ImageSignature.Detect(photos[0].Content).ShouldBe(ImageKind.Jpeg);
         TestImages.Size(photos[0].Content).ShouldBe((1600, 800));
         squat.Media.Count(m => m.Kind == MediaKind.Thumbnail).ShouldBe(1);
     }

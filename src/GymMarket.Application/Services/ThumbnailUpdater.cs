@@ -1,7 +1,8 @@
+using GymMarket.Application.Interfaces;
 
-namespace GymMarket.Api.Media;
+namespace GymMarket.Application.Services;
 
-public sealed class ThumbnailUpdater(ImageProcessor images)
+public sealed class ThumbnailUpdater(IImageProcessor images)
 {
     public void Refresh(Exercise exercise)
     {

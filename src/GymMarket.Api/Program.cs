@@ -4,7 +4,6 @@ using GymMarket.Api.Features.Exercises;
 using GymMarket.Api.Features.Lookups;
 using GymMarket.Api.Features.Media;
 using GymMarket.Api.Import.Wger;
-using GymMarket.Api.Media;
 using GymMarket.Application.Extensions;
 using GymMarket.Infrastructure.Extensions;
 using Microsoft.AspNetCore.Authentication.Cookies;
@@ -22,8 +21,6 @@ builder.Services.AddInfrastructureServices(builder.Configuration);
 builder.Services.ConfigureHttpJsonOptions(options =>
     options.SerializerOptions.Converters.Add(new JsonStringEnumConverter()));
 
-builder.Services.AddSingleton<ImageProcessor>();
-builder.Services.AddSingleton<ThumbnailUpdater>();
 builder.Services.AddHttpClient<WgerClient>(http =>
 {
     http.BaseAddress = new Uri(WgerClient.BaseUrl);

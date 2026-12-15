@@ -1,8 +1,11 @@
 using System.Net;
 using System.Net.Http.Json;
-using GymMarket.Api.Features.Exercises;
+using GymMarket.Application.UseCases.Exercises.Commands;
 using GymMarket.Application.Models;
-using GymMarket.Api.Media;
+using GymMarket.Application.Exceptions;
+using GymMarket.Application.Interfaces;
+using GymMarket.Application.Services;
+using GymMarket.Infrastructure.Services;
 using Microsoft.EntityFrameworkCore;
 using Shouldly;
 
@@ -46,7 +49,7 @@ public class ExerciseWriteTests(ApiFactory factory) : IAsyncLifetime
         var detail = await DetailAsync(response);
         response.Headers.Location!.ToString().ShouldBe($"/api/exercises/{detail.Id}");
         var photo = await client.GetByteArrayAsync($"/api/media/{detail.Photos.Single().Id}");
-        ImageProcessor.Detect(photo).ShouldBe(ImageKind.Jpeg);
+        ImageSignature.Detect(photo).ShouldBe(ImageKind.Jpeg);
         TestImages.Size(photo).W.ShouldBe(1600);
         (await client.GetByteArrayAsync($"/api/media/{detail.Gif!.Id}")).ShouldBe(gif);
         detail.ThumbnailId.ShouldNotBeNull();
@@ -100,9 +103,9 @@ public class ExerciseWriteTests(ApiFactory factory) : IAsyncLifetime
             return data;
         }
         var form = TestForms.Exercise();
-        for (var i = 0; i < ExerciseFormReader.MaxPhotos; i++)
-            form.WithPhoto(Junk([0xFF, 0xD8, 0xFF], ExerciseFormReader.MaxPhotoBytes), $"foto{i}.jpg");
-        form.WithGif(Junk("GIF89a"u8.ToArray(), ExerciseFormReader.MaxGifBytes));
+        for (var i = 0; i < ExerciseLimits.MaxPhotos; i++)
+            form.WithPhoto(Junk([0xFF, 0xD8, 0xFF], ExerciseLimits.MaxPhotoBytes), $"foto{i}.jpg");
+        form.WithGif(Junk("GIF89a"u8.ToArray(), ExerciseLimits.MaxGifBytes));
 
         var errors = await ErrorsAsync(await client.PostAsync("/api/exercises", form));
 

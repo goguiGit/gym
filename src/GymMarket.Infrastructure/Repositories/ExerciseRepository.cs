@@ -78,6 +78,18 @@ public sealed class ExerciseRepository(GymMarketDbContext db) : IExerciseReposit
             row.Provenance);
     }
 
+    public Task<Exercise?> FindWithMediaAsync(int id, CancellationToken cancellationToken) =>
+        db.Exercises
+            .Include(e => e.SecondaryMuscles)
+            .Include(e => e.Media)
+            .AsSplitQuery()
+            .SingleOrDefaultAsync(e => e.Id == id, cancellationToken);
+
+    public void Add(Exercise exercise) => db.Exercises.Add(exercise);
+
+    public async Task<bool> DeleteAsync(int id, CancellationToken cancellationToken) =>
+        await db.Exercises.Where(e => e.Id == id).ExecuteDeleteAsync(cancellationToken) > 0;
+
     public Task<MediaContent?> FindMediaContentAsync(int mediaId, CancellationToken cancellationToken) =>
         db.ExerciseMedia
             .Where(m => m.Id == mediaId)

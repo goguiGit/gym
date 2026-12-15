@@ -1,12 +1,15 @@
 using GymMarket.Infrastructure;
-using GymMarket.Api.Media;
+using GymMarket.Application.Exceptions;
+using GymMarket.Application.Interfaces;
+using GymMarket.Application.Models;
+using GymMarket.Application.Services;
 using Microsoft.EntityFrameworkCore;
 
 namespace GymMarket.Api.Import.Wger;
 
 public record ImportSummary(int Imported, int AlreadyThere, int NoSpanishOrEnglish, int ImagesSkipped);
 
-public sealed class WgerImporter(GymMarketDbContext db, WgerClient wger, ImageProcessor images, ThumbnailUpdater thumbnails)
+public sealed class WgerImporter(GymMarketDbContext db, WgerClient wger, IImageProcessor images, ThumbnailUpdater thumbnails)
 {
     private const int SpanishLanguageId = 4;
     private const int EnglishLanguageId = 2;

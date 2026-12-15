@@ -1,5 +1,6 @@
 using FluentValidation;
 using GymMarket.Application.Behaviors;
+using GymMarket.Application.Services;
 using Microsoft.Extensions.DependencyInjection;
 
 namespace GymMarket.Application.Extensions;
@@ -16,6 +17,7 @@ public static class DependencyInjectionExtensions
             x.AddOpenBehavior(typeof(ValidationBehavior<,>));
         });
         services.AddValidatorsFromAssembly(assembly);
+        services.AddSingleton<ThumbnailUpdater>();
 
         return services;
     }

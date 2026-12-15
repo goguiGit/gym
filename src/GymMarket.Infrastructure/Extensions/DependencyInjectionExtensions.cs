@@ -1,5 +1,7 @@
+using GymMarket.Application.Interfaces;
 using GymMarket.Application.Interfaces.Repositories;
 using GymMarket.Infrastructure.Repositories;
+using GymMarket.Infrastructure.Services;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
@@ -20,6 +22,8 @@ public static class DependencyInjectionExtensions
         services.AddScoped<IExerciseRepository, ExerciseRepository>();
         services.AddScoped<IMuscleRepository, MuscleRepository>();
         services.AddScoped<IEquipmentRepository, EquipmentRepository>();
+        services.AddScoped<IUnitOfWork, UnitOfWork>();
+        services.AddSingleton<IImageProcessor, ImageProcessor>();
 
         return services;
     }

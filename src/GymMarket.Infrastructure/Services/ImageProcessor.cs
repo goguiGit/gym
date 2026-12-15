@@ -1,13 +1,12 @@
-using System.Text;
+using GymMarket.Application.Exceptions;
+using GymMarket.Application.Interfaces;
+using GymMarket.Application.Models;
+using GymMarket.Application.Services;
 using ImageMagick;
 
-namespace GymMarket.Api.Media;
+namespace GymMarket.Infrastructure.Services;
 
-public enum ImageKind { Jpeg, Png, WebP, Heic, Gif }
-
-public sealed class InvalidImageException(string message, Exception? inner = null) : Exception(message, inner);
-
-public sealed class ImageProcessor
+public sealed class ImageProcessor : IImageProcessor
 {
     public const int MaxPhotoSide = 1600;
     public const int ThumbnailSide = 400;
@@ -16,20 +15,6 @@ public sealed class ImageProcessor
     // Rejects decompression bombs: a small file can declare a huge canvas.
     private const int MaxSourceSide = 16384;
     private const long MaxSourcePixels = 50_000_000;
-
-    private static readonly string[] HeicBrands = ["heic", "heix", "hevc", "hevx", "mif1", "msf1"];
-
-    public static ImageKind? Detect(ReadOnlySpan<byte> header)
-    {
-        if (header.StartsWith((ReadOnlySpan<byte>)[0xFF, 0xD8, 0xFF])) return ImageKind.Jpeg;
-        if (header.StartsWith((ReadOnlySpan<byte>)[0x89, 0x50, 0x4E, 0x47, 0x0D, 0x0A, 0x1A, 0x0A])) return ImageKind.Png;
-        if (header.StartsWith("GIF87a"u8) || header.StartsWith("GIF89a"u8)) return ImageKind.Gif;
-        if (header.Length < 12) return null;
-        if (header.StartsWith("RIFF"u8) && header[8..12].SequenceEqual("WEBP"u8)) return ImageKind.WebP;
-        if (header[4..8].SequenceEqual("ftyp"u8) && HeicBrands.Contains(Encoding.ASCII.GetString(header[8..12])))
-            return ImageKind.Heic;
-        return null;
-    }
 
     public byte[] ShrinkPhoto(byte[] data) => ToJpeg(data, MaxPhotoSide);
 
@@ -54,7 +39,7 @@ public sealed class ImageProcessor
     // its way into coders such as SVG, MVG or MSL; only the first frame is decoded.
     private static MagickReadSettings ReadSettings(byte[] data) => new()
     {
-        Format = Detect(data) switch
+        Format = ImageSignature.Detect(data) switch
         {
             ImageKind.Jpeg => MagickFormat.Jpeg,
             ImageKind.Png => MagickFormat.Png,

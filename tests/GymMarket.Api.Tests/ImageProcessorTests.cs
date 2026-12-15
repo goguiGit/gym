@@ -1,4 +1,8 @@
-using GymMarket.Api.Media;
+using GymMarket.Application.Exceptions;
+using GymMarket.Application.Interfaces;
+using GymMarket.Application.Models;
+using GymMarket.Application.Services;
+using GymMarket.Infrastructure.Services;
 using ImageMagick;
 using Shouldly;
 
@@ -23,14 +27,14 @@ public class ImageProcessorTests
 
     [Theory, MemberData(nameof(Headers))]
     public void Detect_recognizes_formats_by_magic_bytes(byte[] header, ImageKind? expected) =>
-        ImageProcessor.Detect(header).ShouldBe(expected);
+        ImageSignature.Detect(header).ShouldBe(expected);
 
     [Fact]
     public void ShrinkPhoto_caps_longest_side_at_1600_and_returns_jpeg()
     {
         var result = images.ShrinkPhoto(TestImages.Png(3000, 2000));
 
-        ImageProcessor.Detect(result).ShouldBe(ImageKind.Jpeg);
+        ImageSignature.Detect(result).ShouldBe(ImageKind.Jpeg);
         TestImages.Size(result).ShouldBe((1600, 1067));
     }
 
@@ -81,7 +85,7 @@ public class ImageProcessorTests
     {
         var result = images.MakeThumbnail(TestImages.Gif(800, 800, frames: 2));
 
-        ImageProcessor.Detect(result).ShouldBe(ImageKind.Jpeg);
+        ImageSignature.Detect(result).ShouldBe(ImageKind.Jpeg);
         TestImages.Size(result).ShouldBe((400, 400));
     }
 
