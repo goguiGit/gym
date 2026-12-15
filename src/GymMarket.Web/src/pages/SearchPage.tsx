@@ -72,8 +72,10 @@ export default function SearchPage() {
     // Replaces the history entry: Back must not walk through every half-typed word.
     const timer = setTimeout(() => update({ q: text.trim() || undefined }, true), 300)
     return () => clearTimeout(timer)
+    // search is a dependency so that a pending timer never runs with the parameters of an older URL:
+    // setParams builds on the URL of the render that created it, and would undo a filter picked meanwhile.
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [text])
+  }, [text, search])
 
   // Reintentar loads the filters again too: they fail together with the list when the API is down.
   useEffect(() => {
