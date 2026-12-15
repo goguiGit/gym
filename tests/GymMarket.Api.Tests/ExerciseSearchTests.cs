@@ -1,5 +1,5 @@
 using System.Net.Http.Json;
-using GymMarket.Api.Features.Exercises;
+using GymMarket.Application.Models;
 using Shouldly;
 
 namespace GymMarket.Api.Tests;
@@ -12,8 +12,8 @@ public class ExerciseSearchTests(ApiFactory factory) : IAsyncLifetime
     public Task InitializeAsync() => factory.ResetAsync();
     public Task DisposeAsync() => Task.CompletedTask;
 
-    private async Task<PagedResult<ExerciseListItem>> SearchAsync(string query) =>
-        (await client.GetFromJsonAsync<PagedResult<ExerciseListItem>>("/api/exercises" + query, TestData.Json))!;
+    private async Task<PagedList<ExerciseListItem>> SearchAsync(string query) =>
+        (await client.GetFromJsonAsync<PagedList<ExerciseListItem>>("/api/exercises" + query, TestData.Json))!;
 
     private Task SeedAsync(params string[] names) => factory.WithDbAsync(async db =>
     {

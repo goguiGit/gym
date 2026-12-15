@@ -1,6 +1,7 @@
 using GymMarket.Infrastructure;
 using GymMarket.Api.Features.Auth;
 using GymMarket.Api.Media;
+using GymMarket.Application.Interfaces.Repositories;
 using Microsoft.AspNetCore.Http.Features;
 using Microsoft.EntityFrameworkCore;
 
@@ -26,7 +27,7 @@ public static class ExerciseWriteEndpoints
     }
 
     private static async Task<IResult> CreateAsync(
-        HttpRequest request, GymMarketDbContext db, ImageProcessor images, ThumbnailUpdater thumbnails)
+        HttpRequest request, GymMarketDbContext db, ImageProcessor images, ThumbnailUpdater thumbnails, IExerciseRepository exercises)
     {
         AllowLargeBody(request.HttpContext);
         var (form, errors) = await ExerciseFormReader.ReadAsync(request, db, images);
@@ -47,11 +48,11 @@ public static class ExerciseWriteEndpoints
 
         db.Exercises.Add(exercise);
         await db.SaveChangesAsync();
-        return Results.Created($"/api/exercises/{exercise.Id}", await ExerciseQueryEndpoints.LoadDetailAsync(db, exercise.Id));
+        return Results.Created($"/api/exercises/{exercise.Id}", await exercises.FindDetailAsync(exercise.Id, CancellationToken.None));
     }
 
     private static async Task<IResult> UpdateAsync(
-        int id, HttpRequest request, GymMarketDbContext db, ImageProcessor images, ThumbnailUpdater thumbnails)
+        int id, HttpRequest request, GymMarketDbContext db, ImageProcessor images, ThumbnailUpdater thumbnails, IExerciseRepository exercises)
     {
         var exercise = await db.Exercises
             .Include(e => e.SecondaryMuscles)
@@ -80,7 +81,7 @@ public static class ExerciseWriteEndpoints
         exercise.UpdatedAt = DateTime.UtcNow;
 
         await db.SaveChangesAsync();
-        return Results.Ok(await ExerciseQueryEndpoints.LoadDetailAsync(db, exercise.Id));
+        return Results.Ok(await exercises.FindDetailAsync(exercise.Id, CancellationToken.None));
     }
 
     // Provenance (Source, SourceId, SourceUrl, License, LicenseAuthor) is never touched here:

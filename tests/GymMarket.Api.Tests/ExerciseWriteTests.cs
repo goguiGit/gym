@@ -1,6 +1,7 @@
 using System.Net;
 using System.Net.Http.Json;
 using GymMarket.Api.Features.Exercises;
+using GymMarket.Application.Models;
 using GymMarket.Api.Media;
 using Microsoft.EntityFrameworkCore;
 using Shouldly;

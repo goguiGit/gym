@@ -1,6 +1,6 @@
 using System.Net;
 using System.Net.Http.Json;
-using GymMarket.Api.Features.Exercises;
+using GymMarket.Application.Models;
 using Shouldly;
 
 namespace GymMarket.Api.Tests;

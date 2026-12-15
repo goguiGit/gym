@@ -17,6 +17,7 @@ public static class DependencyInjectionExtensions
         services.AddDbContext<GymMarketDbContext>(options =>
             options.UseSqlServer(configuration.GetConnectionString(ConnectionStringName)));
 
+        services.AddScoped<IExerciseRepository, ExerciseRepository>();
         services.AddScoped<IMuscleRepository, MuscleRepository>();
         services.AddScoped<IEquipmentRepository, EquipmentRepository>();
 
