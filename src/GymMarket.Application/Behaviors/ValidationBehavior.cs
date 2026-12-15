@@ -11,15 +11,18 @@ public sealed class ValidationBehavior<TRequest, TResponse>(IEnumerable<IValidat
 {
     private static readonly MethodInfo Invalid = typeof(TResponse).GetMethod(
         nameof(Result.Invalid), BindingFlags.Public | BindingFlags.Static, [typeof(List<ValidationError>)])
-        ?? throw new InvalidOperationException($"{typeof(TResponse).Name} has no static Invalid(List<ValidationError>).");
+        ?? throw new InvalidOperationException($"{typeof(TResponse).Name} has no static Invalid that takes the validation errors.");
 
     public async Task<TResponse> Handle(TRequest request, RequestHandlerDelegate<TResponse> next, CancellationToken cancellationToken)
     {
         var context = new ValidationContext<TRequest>(request);
-        var results = await Task.WhenAll(validators.Select(x => x.ValidateAsync(context, cancellationToken)));
-        var errors = results.SelectMany(x => x.Errors)
-            .Select(x => new ValidationError { Identifier = x.PropertyName, ErrorMessage = x.ErrorMessage })
-            .ToList();
+        var errors = new List<ValidationError>();
+        // One at a time: validators may share a scoped database context, which allows no concurrent queries.
+        foreach (var validator in validators)
+        {
+            var result = await validator.ValidateAsync(context, cancellationToken);
+            errors.AddRange(result.Errors.Select(x => new ValidationError { Identifier = x.PropertyName, ErrorMessage = x.ErrorMessage }));
+        }
 
         return errors.Count == 0
             ? await next(cancellationToken)
