@@ -133,8 +133,9 @@ textarea {
   display: block;
   width: 100%;
   aspect-ratio: 4 / 3;
-  object-fit: cover;
-  background: #e1e4e8;
+  /* contain, not cover: cover cut the edges off every drawing that is not 4:3. */
+  object-fit: contain;
+  background: #fff;
 }
 
 .placeholder {
